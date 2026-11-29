@@ -1,0 +1,119 @@
+---
+/**
+ * Demo log in / sign up. No backend: the name is stored in localStorage and the student goes to /learn.
+ */
+import { Image } from 'astro:assets';
+import { Sparkles } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import { loginPage as p } from '../data/pages';
+import { journey } from '../data/journey';
+import { stories } from '../data/results';
+import { classroom } from '../data/classroom';
+import { renderMarks } from '../lib/text';
+
+const marta = stories[0];
+const pts = journey.map((s, i) => `${((i + 0.5) / journey.length) * 300},${100 - s.mood * 0.8}`).join(' ');
+const tab =
+  'min-h-11 flex-1 rounded-full text-[0.9375rem] font-semibold text-muted transition-colors aria-selected:bg-white aria-selected:text-fg aria-selected:shadow-[0_1px_3px_rgb(24_32_42/0.12)]';
+---
+
+<BaseLayout title="Log In" description="Log in to your Brightpath Academy classroom to continue your course, or create a free account. This is a demo: no real accounts are created on this site." noindex>
+  <section class="container-site grid grid-cols-[minmax(0,1fr)] gap-6 pt-8 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8 lg:pt-14 lg:pb-24">
+    <div class="rounded-[2rem] bg-white p-6 sm:p-10" data-auth>
+      <div class="flex rounded-full bg-bg p-1" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="tab-login" aria-controls="auth-form" aria-selected="true" class={tab} data-mode="login">{p.tabs.login}</button>
+        <button type="button" role="tab" id="tab-signup" aria-controls="auth-form" aria-selected="false" class={tab} data-mode="signup">{p.tabs.signup}</button>
+      </div>
+
+      <h1 class="mt-8 text-[clamp(2rem,4vw,2.75rem)] leading-[1.08]" data-title set:html={renderMarks(p.title)} />
+
+      <form id="auth-form" class="mt-8 grid gap-4" novalidate data-auth-form>
+        <div hidden data-signup-only>
+          <label for="au-name" class="text-[0.8125rem] font-semibold text-muted">{p.name}</label>
+          <input id="au-name" name="name" type="text" autocomplete="name" class="field mt-1.5" />
+        </div>
+        <div>
+          <label for="au-email" class="text-[0.8125rem] font-semibold text-muted">{p.email}</label>
+          <input id="au-email" name="email" type="email" required autocomplete="email" class="field mt-1.5" />
+        </div>
+        <div>
+          <div class="flex items-baseline justify-between">
+            <label for="au-pass" class="text-[0.8125rem] font-semibold text-muted">{p.password}</label>
+            <a href="#" class="text-[0.8125rem] font-semibold text-primary hover:underline" data-login-only>{p.forgot}</a>
+          </div>
+          <input id="au-pass" name="password" type="password" required minlength="6" autocomplete="current-password" class="field mt-1.5" />
+        </div>
+        <p class="text-sm text-fg" role="alert" data-auth-error hidden>Please enter an email and a password of at least 6 characters.</p>
+        <Button type="submit" arrow class="mt-2 w-full"><span data-submit-label>{p.submitLogin}</span></Button>
+      </form>
+
+      <div class="my-6 flex items-center gap-4 text-sm text-muted"><span class="h-px flex-1 bg-line"></span>or<span class="h-px flex-1 bg-line"></span></div>
+      <Button variant="outline" class="w-full" data-demo>
+        <Sparkles size={18} aria-hidden="true" />{p.demo}
+      </Button>
+      <p class="mt-5 text-[0.8125rem] leading-relaxed text-muted">{p.demoNote}</p>
+    </div>
+
+    <aside class="relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-primary p-6 text-white sm:p-10" aria-label="Student story">
+      <div>
+        <p class="label text-sky-text">The honest 12-week ride</p>
+        <svg viewBox="0 0 300 100" class="mt-6 w-full" aria-hidden="true">
+          <polyline points={pts} fill="none" class="stroke-accent" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          {journey.map((s, i) => <circle cx={((i + 0.5) / journey.length) * 300} cy={100 - s.mood * 0.8} r="5" class="fill-primary stroke-accent" stroke-width="3" />)}
+        </svg>
+        <div class="mt-3 flex justify-between text-[0.75rem] text-sky-text" aria-hidden="true"><span>Week 1</span><span>The wall</span><span>Demo day</span></div>
+      </div>
+      <figure class="mt-12">
+        <blockquote class="font-heading text-[clamp(1.25rem,2.4vw,1.625rem)] leading-snug font-semibold">“{p.aside.quote}”</blockquote>
+        <figcaption class="mt-6 flex items-center gap-3">
+          <Image src={marta.photo} alt="" width={96} height={96} class="size-12 rounded-full object-cover" />
+          <span class="text-sm"><b class="block">{p.aside.name}</b><span class="text-sky-text">{p.aside.course}</span></span>
+        </figcaption>
+      </figure>
+    </aside>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ demoName: classroom.demoStudent, labels: { login: p.submitLogin, signup: p.submitSignup }, titles: { login: renderMarks(p.title), signup: renderMarks(p.signupTitle) } }}>
+  const root = document.querySelector('[data-auth]');
+  if (root) {
+    const form = root.querySelector('[data-auth-form]');
+    const tabs = [...root.querySelectorAll('[role="tab"]')];
+    const submitLabel = root.querySelector('[data-submit-label]');
+    const title = root.querySelector('[data-title]');
+    const err = root.querySelector('[data-auth-error]');
+    let mode = 'login';
+    const setMode = (m) => {
+      mode = m;
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === m)));
+      root.querySelector('[data-signup-only]').hidden = m !== 'signup';
+      root.querySelector('[data-login-only]').hidden = m !== 'login';
+      title.innerHTML = titles[m];
+      submitLabel.textContent = labels[m];
+      root.querySelector('#au-pass').setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => setMode(t.dataset.mode)));
+    if (location.hash === '#signup') setMode('signup');
+
+    const go = (name) => {
+      try {
+        localStorage.setItem('bp-student', name);
+      } catch {}
+      location.href = '/learn';
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = form.email.value.trim();
+      const pass = form.password.value;
+      if (!email.includes('@') || pass.length < 6) {
+        err.hidden = false;
+        return;
+      }
+      const typed = form.name.value.trim();
+      const fromEmail = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      go(mode === 'signup' && typed ? typed : fromEmail);
+    });
+    root.querySelector('[data-demo]').addEventListener('click', () => go(demoName));
+  }
+</script>

@@ -1,0 +1,133 @@
+---
+/** Blog article page */
+import { getCollection, getEntry, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import { Picture, Image } from 'astro:assets';
+import { ArrowLeft } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/ui/PostCard.astro';
+import Button from '../../components/ui/Button.astro';
+import { blogPage as p } from '../../data/pages';
+import { breadcrumbSchema, articleSchema } from '../../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const author = (await getEntry(d.author))!;
+const authorCourse = (await getCollection('courses', (c) => c.data.teacher.id === author.id))[0];
+const more = (await getCollection('blog', (b) => b.id !== post.id)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const date = d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const schema = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+    { name: d.title, path: `/blog/${post.id}` },
+  ]),
+  articleSchema({ title: d.title, description: d.description, path: `/blog/${post.id}`, date: d.date, author: author.data.name }),
+];
+---
+
+<BaseLayout title={d.title} description={d.description} type="article" schema={schema}>
+  <article>
+    <header class="container-site max-w-4xl pt-8 lg:pt-14">
+      <a href="/blog" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted hover:text-fg">
+        <ArrowLeft size={16} aria-hidden="true" />{p.back}
+      </a>
+      <p class="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
+        <span class="rounded-full bg-sky px-3 py-1 font-semibold text-fg">{d.category}</span>
+        <span>{d.readingMinutes} {p.minutes}</span>
+      </p>
+      <h1 class="mt-5 text-[clamp(2rem,4.6vw,3.25rem)] leading-[1.08]">{d.title}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-muted">{d.description}</p>
+      <div class="mt-7 flex items-center gap-3">
+        <Image src={author.data.photo} alt="" width={96} height={96} class="size-12 rounded-full object-cover" style={author.data.focus ? `object-position:${author.data.focus}` : undefined} />
+        <p class="text-sm leading-tight">
+          <b class="block font-semibold">{author.data.name}</b>
+          <span class="text-muted">{author.data.role} · <time datetime={d.date.toISOString()}>{date}</time></span>
+        </p>
+      </div>
+    </header>
+
+    <div class="container-site mt-10 max-w-5xl">
+      <Picture
+        src={d.cover}
+        alt={d.coverAlt}
+        widths={[640, 1000, 1400]}
+        sizes="(min-width: 1024px) 1000px, 100vw"
+        formats={['avif', 'webp']}
+        quality={60}
+        loading="eager"
+        fetchpriority="high"
+        class="aspect-[16/8] w-full rounded-[2rem] object-cover"
+      />
+    </div>
+
+    <div class="prose-post container-site mt-12 max-w-3xl text-[1.125rem] leading-[1.75]">
+      <Content />
+    </div>
+
+    {
+      authorCourse && (
+        <aside class="container-site mt-14 max-w-3xl">
+          <div class="flex flex-col gap-5 rounded-[1.75rem] bg-sky p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <p class="text-lg">
+              <span class="text-muted">Learn this with {author.data.name.split(' ')[0]}:</span>
+              <br />
+              <b class="font-heading font-semibold">{authorCourse.data.shortTitle}</b>
+            </p>
+            <Button href={`/courses/${authorCourse.id}`} arrow class="shrink-0">See the course</Button>
+          </div>
+        </aside>
+      )
+    }
+  </article>
+
+  <section class="section-y" aria-labelledby="more-title">
+    <div class="container-site">
+      <h2 id="more-title" class="text-[clamp(1.75rem,3.5vw,2.5rem)]">{p.more}</h2>
+      <ul class="mt-8 grid gap-5 md:grid-cols-3">
+        {more.map((m) => <li><PostCard post={m} class="h-full" /></li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prose-post :global(h2) {
+    margin-top: 2.25em;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .prose-post :global(p),
+  .prose-post :global(ul),
+  .prose-post :global(ol) {
+    margin-top: 1.1em;
+  }
+  .prose-post :global(ol),
+  .prose-post :global(ul) {
+    padding-left: 1.25em;
+  }
+  .prose-post :global(ol) {
+    list-style: decimal;
+  }
+  .prose-post :global(ul) {
+    list-style: disc;
+  }
+  .prose-post :global(li) {
+    margin-top: 0.5em;
+    padding-left: 0.25em;
+  }
+  .prose-post :global(li::marker) {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .prose-post :global(strong) {
+    background: linear-gradient(transparent 62%, var(--color-accent) 62%);
+  }
+</style>

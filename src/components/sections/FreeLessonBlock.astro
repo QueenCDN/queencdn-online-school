@@ -1,0 +1,122 @@
+---
+/**
+ * Free lesson block (Home + /free-lesson): Cobalt card with a "lesson ticket" on the left
+ * and a full form on the right (direction tiles, name, email, trust line, social proof).
+ */
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { Play, Check, ShieldCheck, CircleCheck } from '@lucide/astro';
+import Icon from '../ui/Icon.astro';
+import Button from '../ui/Button.astro';
+import NetlifyForm from '../forms/NetlifyForm.astro';
+import { freeLesson as f, home } from '../../data/pages';
+import { freeLessonProof, stories } from '../../data/results';
+import { renderMarks } from '../../lib/text';
+
+interface Props {
+  /** Show the big heading (Home). On /free-lesson the page has its own h1. */
+  heading?: boolean;
+}
+const { heading = true } = Astro.props;
+
+const teacher = (await getEntry('teachers', f.lesson.teacher))!;
+const avatars = [stories[0].photo, stories[1].photo, teacher.data.photo];
+---
+
+<section class="mx-2.5 rounded-[2rem] bg-primary py-12 text-white lg:mx-6 lg:rounded-[3rem] lg:py-18" aria-labelledby={heading ? 'free-title' : undefined} aria-label={heading ? undefined : 'Free lesson form'}>
+  <div class="container-site grid gap-6 lg:grid-cols-2 lg:gap-12">
+    <div class="flex flex-col">
+      {
+        heading && (
+          <>
+            <span class="self-start rotate-[-3deg] rounded-full bg-accent px-4 py-2 font-heading text-sm font-bold text-fg">{home.freeLesson.sticker}</span>
+            <h2 id="free-title" class="mt-5 text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.06]" set:html={renderMarks(home.freeLesson.title)} />
+            <p class="mt-4 mb-7 max-w-md text-lg text-sky-text">{home.freeLesson.lead}</p>
+          </>
+        )
+      }
+
+      <div class="mt-auto grid gap-3.5 rounded-[1.75rem] bg-white p-3.5 text-fg" data-reveal>
+        <div class="relative grid aspect-[16/7.5] place-items-center overflow-hidden rounded-[1.25rem] bg-fg">
+          <div class="absolute inset-0 opacity-60 [background-image:linear-gradient(rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.06)_1px,transparent_1px)] [background-size:32px_32px]" aria-hidden="true"></div>
+          <span class="relative grid size-16 place-items-center rounded-full bg-accent" aria-hidden="true"><Play size={26} class="fill-fg text-fg" /></span>
+          <span class="absolute bottom-3 left-4 right-20 truncate text-sm font-semibold text-white">{f.lesson.title}</span>
+          <span class="absolute right-4 bottom-3 rounded-full bg-white/15 px-2.5 text-[0.8125rem] text-white">{f.lesson.duration}</span>
+        </div>
+        <div class="flex items-center gap-3 px-1.5">
+          <Image src={teacher.data.photo} alt="" width={84} height={84} class="size-11 rounded-full object-cover" style={teacher.data.focus ? `object-position:${teacher.data.focus}` : undefined} />
+          <p class="leading-tight">
+            <b class="block font-heading text-[0.9375rem]">{teacher.data.name}</b>
+            <span class="text-[0.8125rem] text-muted">{teacher.data.role}, {teacher.data.years} years</span>
+          </p>
+        </div>
+        <ul class="grid gap-2 px-1.5 pb-2 text-[0.9375rem]">
+          {
+            f.lesson.youWill.map((t) => (
+              <li class="flex items-center gap-2.5">
+                <Check size={18} class="shrink-0 text-primary" aria-hidden="true" />
+                {t}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="flex flex-col rounded-[1.75rem] bg-white p-6 text-fg sm:p-8" data-reveal>
+      <NetlifyForm name="free-lesson" ajax success="free-lesson-success" class="flex flex-1 flex-col gap-5">
+        <fieldset>
+          <legend class="font-heading text-[1.375rem] font-semibold">{f.form.title}</legend>
+          <div class="mt-4 grid grid-cols-2 gap-2.5">
+            {
+              f.form.directions.map((d, i) => (
+                <label class="group/dir relative flex min-h-14 cursor-pointer items-center gap-2 rounded-[1.125rem] border-[1.5px] border-line px-2.5 py-2.5 text-[0.9375rem] font-semibold sm:gap-2.5 sm:px-3 sm:text-base transition-colors hover:border-fg has-checked:border-primary has-checked:bg-sky has-focus-visible:outline-3 has-focus-visible:outline-primary">
+                  <input type="radio" name="direction" value={d.value} checked={i === 0} required class="sr-only" />
+                  <span class="grid size-8 shrink-0 place-items-center rounded-full bg-sky sm:size-9 text-primary transition-colors group-has-checked/dir:bg-primary group-has-checked/dir:text-white">
+                    <Icon name={d.icon} size={17} />
+                  </span>
+                  {d.value}
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label for="fl-name" class="text-[0.8125rem] font-semibold text-muted">{f.form.name}</label>
+            <input id="fl-name" name="name" type="text" required autocomplete="given-name" class="field mt-1.5" />
+          </div>
+          <div>
+            <label for="fl-email" class="text-[0.8125rem] font-semibold text-muted">{f.form.email}</label>
+            <input id="fl-email" name="email" type="email" required autocomplete="email" class="field mt-1.5" />
+          </div>
+        </div>
+        <p class="text-sm text-fg" role="alert" data-form-error hidden>Something went wrong. Please try again or write to hello@brightpath.academy.</p>
+        <Button type="submit" variant="sun" arrow class="w-full bg-accent">{f.form.submit}</Button>
+        <p class="flex items-start gap-2 text-[0.8125rem] text-muted">
+          <ShieldCheck size={16} class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{f.form.trust}
+        </p>
+        <div class="mt-auto flex items-center gap-3 border-t border-dashed border-line pt-4 text-sm text-muted">
+          <span class="flex shrink-0" aria-hidden="true">
+            {avatars.map((a, i) => (
+              <Image src={a} alt="" width={64} height={64} class:list={['size-8 rounded-full border-2 border-white object-cover', i > 0 && '-ml-2.5']} />
+            ))}
+          </span>
+          <span><b class="text-fg">{freeLessonProof.count}</b> {freeLessonProof.text}</span>
+        </div>
+      </NetlifyForm>
+
+      <div id="free-lesson-success" class="flex flex-1 flex-col justify-center" tabindex="-1" hidden>
+        <CircleCheck size={44} class="text-primary" aria-hidden="true" />
+        <p class="mt-5 font-heading text-3xl font-semibold">{f.success.title}</p>
+        <p class="mt-3 leading-relaxed text-muted">{f.success.text}</p>
+        <Button href="/courses" variant="outline" arrow class="mt-7 self-start">{f.success.cta}</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { enhanceForms } from '../../scripts/netlify-form';
+  enhanceForms();
+</script>

@@ -1,0 +1,50 @@
+---
+/** Lucide icon by name, for icons that come from data files. */
+import {
+  PenTool,
+  CodeXml,
+  TrendingUp,
+  ChartColumn,
+  Play,
+  ListChecks,
+  MessageCircle,
+  Flame,
+  Mail,
+  Send,
+  Check,
+  ArrowRight,
+  Lock,
+  ShieldCheck,
+} from '@lucide/astro';
+
+const icons = {
+  'pen-tool': PenTool,
+  'code-xml': CodeXml,
+  'trending-up': TrendingUp,
+  'chart-column': ChartColumn,
+  play: Play,
+  'list-checks': ListChecks,
+  'message-circle': MessageCircle,
+  flame: Flame,
+  mail: Mail,
+  send: Send,
+  check: Check,
+  'arrow-right': ArrowRight,
+  lock: Lock,
+  'shield-check': ShieldCheck,
+} as const;
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  'stroke-width'?: number;
+}
+
+const { name, size = 20, class: className, 'stroke-width': sw = 2 } = Astro.props;
+const Cmp = icons[name as IconName] ?? Check;
+---
+
+<Cmp size={size} stroke-width={sw} class={className} aria-hidden="true" />

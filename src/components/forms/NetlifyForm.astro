@@ -1,0 +1,37 @@
+---
+/**
+ * Wrapper for Netlify Forms.
+ * Netlify detects the form at build time by data-netlify="true".
+ * Every form needs a unique `name`. Without JS the user goes to /thanks after submit;
+ * with `ajax` the form is sent with fetch and shows its in-page success state (src/scripts/netlify-form.ts).
+ */
+export interface Props {
+  name: string;
+  action?: string;
+  class?: string;
+  ajax?: boolean;
+  /** id of the success block to reveal after an ajax submit */
+  success?: string;
+  id?: string;
+}
+
+const { name, action = '/thanks', class: className, ajax = false, success, id } = Astro.props;
+---
+
+<form
+  id={id}
+  name={name}
+  method="POST"
+  action={action}
+  data-netlify="true"
+  netlify-honeypot="bot-field"
+  class={className}
+  data-ajax={ajax ? '' : undefined}
+  data-success={success}
+>
+  <input type="hidden" name="form-name" value={name} />
+  <p class="hidden" aria-hidden="true">
+    <label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+  <slot />
+</form>

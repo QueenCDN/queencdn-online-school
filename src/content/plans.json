@@ -1,0 +1,45 @@
+[
+  {
+    "id": "basic",
+    "name": "Basic",
+    "tagline": "Learn at your own pace",
+    "features": [
+      "All video lessons and notes",
+      "Weekly tasks with self-check lists",
+      "Student community chat",
+      "Course certificate",
+      "Access for 12 months"
+    ],
+    "order": 1
+  },
+  {
+    "id": "standard",
+    "name": "Standard",
+    "tagline": "Learn with a mentor",
+    "features": [
+      "Everything in Basic",
+      "Mentor review of every weekly task",
+      "Weekly live Q&A with the teacher",
+      "3–4 portfolio projects reviewed",
+      "Demo day with partner companies",
+      "Lifetime access"
+    ],
+    "highlight": true,
+    "badge": "Most popular",
+    "order": 2
+  },
+  {
+    "id": "pro",
+    "name": "Pro",
+    "tagline": "Career track",
+    "features": [
+      "Everything in Standard",
+      "Six 1:1 calls with your mentor",
+      "CV and portfolio review",
+      "Two mock interviews",
+      "Intros to hiring partners",
+      "Job support for 6 months"
+    ],
+    "order": 3
+  }
+]

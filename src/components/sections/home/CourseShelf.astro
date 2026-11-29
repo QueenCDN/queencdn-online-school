@@ -1,0 +1,66 @@
+---
+/** All six courses with category tabs: two wide cards on top, four smaller below. */
+import { getCollection } from 'astro:content';
+import SectionHead from '../../ui/SectionHead.astro';
+import CourseCard from '../../ui/CourseCard.astro';
+import { home } from '../../../data/pages';
+
+const all = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+// Wide: Frontend and Performance Marketing; the rest below
+const wideIds = ['frontend-developer', 'performance-marketing'];
+const wide = all.filter((c) => wideIds.includes(c.id));
+const rest = all.filter((c) => !wideIds.includes(c.id));
+const s = home.shelf;
+const tab =
+  'min-h-11 rounded-full border border-line bg-white px-5 text-sm font-semibold transition-colors hover:border-fg aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-white';
+---
+
+<section class="section-y !pt-6 lg:!pt-10" aria-labelledby="shelf-title" data-shelf>
+  <div class="container-site">
+    <SectionHead id="shelf-title" eyebrow={s.eyebrow} title={s.title} intro={s.intro} />
+
+    <div class="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filter courses by category">
+      <button type="button" class={tab} data-cat="all" aria-pressed="true">{s.all}</button>
+      {
+        Object.entries(s.categories).map(([k, v]) => (
+          <button type="button" class={tab} data-cat={k} aria-pressed="false">
+            {v}
+          </button>
+        ))
+      }
+    </div>
+
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
+      {
+        wide.map((c) => (
+          <li class="sm:col-span-2 lg:col-span-6" data-reveal>
+            <CourseCard course={c} wide class="h-full" />
+          </li>
+        ))
+      }
+      {
+        rest.map((c, i) => (
+          <li class="lg:col-span-3" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+            <CourseCard course={c} class="h-full" />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-shelf]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+    const items = [...root.querySelectorAll<HTMLElement>('li:has([data-category])')];
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+        items.forEach((li) => {
+          const cat = li.querySelector<HTMLElement>('[data-category]')?.dataset.category;
+          li.hidden = t.dataset.cat !== 'all' && cat !== t.dataset.cat;
+        });
+      }),
+    );
+  });
+</script>

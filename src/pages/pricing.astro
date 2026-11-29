@@ -1,0 +1,130 @@
+---
+/** Pricing: three plans with "from" prices, prices by course, comparison table and terms. */
+import { getCollection } from 'astro:content';
+import { Check, Minus, ShieldCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import PlanCard from '../components/ui/PlanCard.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import FaqChat from '../components/sections/FaqChat.astro';
+import { pricingPage as p } from '../data/pages';
+import { comparison, pricingTerms, monthly } from '../data/pricing';
+import { homeFaq } from '../data/faq';
+import { eur } from '../lib/text';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+const minPrice = (id: 'basic' | 'standard' | 'pro') => Math.min(...courses.map((c) => c.data.prices[id]));
+const faq = homeFaq.filter((q) => /money|instal|behind/i.test(q.question));
+
+const schema = [
+  breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }]),
+  ...plans.map((pl) => serviceSchema({ name: `${pl.data.name} plan`, description: pl.data.tagline, price: minPrice(pl.data.id) })),
+  faqSchema(faq),
+];
+---
+
+<BaseLayout
+  title="Pricing and Plans"
+  description="Brightpath course prices in euros: Basic, Standard with a mentor, or Pro career track. Split any plan into 6 payments with no fees. 14-day money-back."
+  schema={schema}
+>
+  <PageHero eyebrow={p.eyebrow} title={p.title} intro={p.intro} />
+
+  <section class="pb-16 lg:pb-24" aria-labelledby="plans-h">
+    <h2 id="plans-h" class="sr-only">Plans</h2>
+    <div class="container-site grid gap-5 lg:grid-cols-3 lg:items-center">
+      {plans.map((pl) => <PlanCard plan={pl} fromPrice={minPrice(pl.data.id)} href="/courses" cta="Choose a course" />)}
+    </div>
+  </section>
+
+  <!-- Prices by course -->
+  <section class="section-y !pt-8" aria-labelledby="prices-title">
+    <div class="container-site">
+      <SectionHead id="prices-title" eyebrow="Per course" title={p.pricesTitle} intro={p.pricesIntro} />
+      <div class="mt-10 overflow-hidden rounded-[1.75rem] bg-white" data-reveal>
+        <table class="w-full border-collapse text-left text-sm sm:text-[0.9375rem]">
+          <caption class="sr-only">Course prices by plan in euros</caption>
+          <thead>
+            <tr class="border-b border-line">
+              <th scope="col" class="p-3 font-semibold text-muted sm:p-5">Course</th>
+              {plans.map((pl) => <th scope="col" class:list={['p-3 text-right font-heading font-semibold sm:p-5', pl.data.highlight && 'bg-sky']}>{pl.data.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              courses.map((c) => (
+                <tr class="border-b border-line last:border-0">
+                  <th scope="row" class="p-3 font-normal sm:p-5">
+                    <a href={`/courses/${c.id}`} class="font-semibold underline-offset-4 hover:text-primary hover:underline">{c.data.shortTitle}</a>
+                    <span class="block text-[0.8125rem] text-muted">{c.data.weeks} weeks</span>
+                  </th>
+                  {plans.map((pl) => (
+                    <td class:list={['p-3 text-right sm:p-5', pl.data.highlight && 'bg-sky']}>
+                      <span class="font-heading font-bold">{eur(c.data.prices[pl.data.id])}</span>
+                      <span class="hidden text-[0.8125rem] text-muted sm:block">6 × {eur(monthly(c.data.prices[pl.data.id]))}</span>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section class="section-y !pt-0" aria-labelledby="compare-title">
+    <div class="container-site grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-14">
+      <div>
+        <SectionHead id="compare-title" eyebrow="Details" title={p.compareTitle} />
+        <h3 class="label mt-10 font-body text-muted">{p.termsTitle}</h3>
+        <ul class="mt-4 grid gap-3 text-[0.9375rem]">
+          {pricingTerms.map((t) => (
+            <li class="flex gap-3"><ShieldCheck size={18} class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{t}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="min-w-0 overflow-hidden rounded-[1.75rem] bg-white" data-reveal>
+        <table class="w-full border-collapse text-left text-[0.8125rem] sm:text-[0.9375rem]">
+          <caption class="sr-only">What each plan includes</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="p-3 sm:p-4"><span class="sr-only">Feature</span></th>
+              {plans.map((pl) => <th scope="col" class:list={['p-2 text-center font-heading text-[0.8125rem] font-semibold sm:p-4 sm:text-base', pl.data.highlight && 'bg-primary text-white']}>{pl.data.name}</th>)}
+            </tr>
+          </thead>
+          {
+            comparison.map((g) => (
+              <tbody>
+                <tr>
+                  <th colspan="4" scope="colgroup" class="bg-bg px-3 pt-4 pb-2 text-left label text-muted sm:px-4">{g.group}</th>
+                </tr>
+                {g.rows.map((row) => (
+                  <tr class="border-t border-line">
+                    <th scope="row" class="p-3 font-normal sm:p-4">{row.label}</th>
+                    {row.values.map((v, i) => (
+                      <td class:list={['p-2 text-center sm:p-4', plans[i].data.highlight && 'bg-sky']}>
+                        {v === true ? (
+                          <><Check size={18} stroke-width={2.6} class="inline text-primary" aria-hidden="true" /><span class="sr-only">Included</span></>
+                        ) : v === false ? (
+                          <><Minus size={18} class="inline text-muted/50" aria-hidden="true" /><span class="sr-only">Not included</span></>
+                        ) : (
+                          <span class="font-semibold">{v}</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))
+          }
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <FaqChat items={faq} title="Money *questions*" eyebrow="FAQ" id="pricing-faq" group="faq-pricing" />
+</BaseLayout>

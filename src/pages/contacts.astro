@@ -1,0 +1,68 @@
+---
+/** Contacts: messengers and email as big channel cards, socials, support hours and company line. */
+import { ArrowUpRight, Clock } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Icon from '../components/ui/Icon.astro';
+import SocialLinks from '../components/ui/SocialLinks.astro';
+import FreeLessonBlock from '../components/sections/FreeLessonBlock.astro';
+import { contactsPage as p } from '../data/pages';
+import { site } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+
+const href = (key: string) => (key === 'email' ? `mailto:${site.business.email}` : site.social[key as 'telegram' | 'whatsapp']);
+const value = (key: string) => (key === 'email' ? site.business.email : key === 'telegram' ? '@brightpath_demo' : site.business.phone);
+---
+
+<BaseLayout
+  title="Contacts"
+  description="Contact Brightpath Academy by Telegram, WhatsApp or email. Support Monday to Friday, 09:00–19:00 CET. Follow the school on Instagram, YouTube and LinkedIn."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contacts', path: '/contacts' }])]}
+>
+  <PageHero eyebrow={p.eyebrow} title={p.title} intro={p.intro} />
+
+  <section class="pb-20 lg:pb-28" aria-label="Ways to contact us">
+    <div class="container-site">
+      <ul class="grid gap-4 md:grid-cols-3">
+        {
+          p.channels.map((c, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
+              <a
+                href={href(c.key)}
+                {...(c.key !== 'email' ? { target: '_blank', rel: 'noopener' } : {})}
+                class:list={[
+                  'group flex h-full flex-col rounded-[1.75rem] p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)] lg:p-8',
+                  i === 0 ? 'bg-primary text-white' : 'bg-white',
+                ]}
+              >
+                <span class="flex items-start justify-between">
+                  <span class:list={['grid size-12 place-items-center rounded-full', i === 0 ? 'bg-accent text-fg' : 'bg-sky text-primary']}>
+                    <Icon name={c.icon} size={22} />
+                  </span>
+                  <ArrowUpRight size={22} class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </span>
+                <span class="mt-10 font-heading text-xl font-semibold">{c.title}</span>
+                <span class="mt-1 font-semibold break-all">{value(c.key)}</span>
+                <span class:list={['mt-2 text-[0.9375rem]', i === 0 ? 'text-sky-text' : 'text-muted']}>{c.text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-[1.4fr_1fr]">
+        <div class="rounded-[1.75rem] bg-white p-6 lg:p-8" data-reveal>
+          <h2 class="text-xl">{p.socialTitle}</h2>
+          <p class="mt-2 text-muted">{p.socialText}</p>
+          <SocialLinks tone="dark" class="mt-6" />
+        </div>
+        <div class="flex flex-col justify-between gap-6 rounded-[1.75rem] bg-accent p-6 lg:p-8" data-reveal>
+          <p class="flex items-center gap-2.5 font-semibold"><Clock size={20} aria-hidden="true" />{p.hours}</p>
+          <p class="text-[0.9375rem]">{p.company}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FreeLessonBlock />
+</BaseLayout>

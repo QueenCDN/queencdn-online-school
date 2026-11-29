@@ -1,0 +1,77 @@
+---
+/**
+ * Base layout for every page.
+ * Handles SEO, schema.org, global styles, skip link, header and footer.
+ */
+import '../styles/global.css';
+// Self-hosted Latin font files (Fontsource). Declared below with font-display: optional + preload,
+// so the font is used on first paint when it arrives in time and never causes a layout shift.
+import unboundedUrl from '@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url';
+import golosUrl from '@fontsource-variable/golos-text/files/golos-text-latin-wght-normal.woff2?url';
+import SEO from '../components/seo/SEO.astro';
+import Schema from '../components/seo/Schema.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import { site } from '../config/site';
+import { businessSchema, websiteSchema } from '../lib/schema';
+
+export interface Props {
+  /** Page title. Leave empty on the home page to use site.defaultTitle */
+  title?: string;
+  /** Unique meta description for this page (140–160 characters) */
+  description?: string;
+  /** Social preview image path (1200×630) */
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  /** Extra schema.org objects for this page (FAQ, breadcrumbs, services...) */
+  schema?: Record<string, unknown>[];
+  /** App pages (/learn): no site header and footer */
+  bare?: boolean;
+}
+
+const { title, description, image, type, noindex, schema = [], bare = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <SEO title={title} description={description} image={image} type={type} noindex={noindex} />
+    <Schema data={[businessSchema(), websiteSchema(), ...schema]} />
+    <link rel="preload" href={unboundedUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={golosUrl} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`@font-face{font-family:'Unbounded Variable';font-style:normal;font-weight:100 900;font-display:optional;src:url(${unboundedUrl}) format('woff2-variations')}@font-face{font-family:'Golos Text Variable';font-style:normal;font-weight:100 900;font-display:optional;src:url(${golosUrl}) format('woff2-variations')}`}></style>
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <slot name="head" />
+  </head>
+  <body class="min-h-dvh flex flex-col bg-bg text-fg antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-fg focus:text-bg focus:px-4 focus:py-2">
+      Skip to content
+    </a>
+    {!bare && <Header />}
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+    <script>
+      // Fade/slide-up once when a [data-reveal] block enters the viewport
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+---
+/**
+ * Inner page hero: dotted eyebrow, h1 with *highlighter* words, intro.
+ * Optional right column via the "aside" slot; extra content under the intro via the default slot.
+ */
+import { renderMarks } from '../../lib/text';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  class?: string;
+}
+
+const { eyebrow, title, intro, class: className = '' } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class:list={['pt-10 pb-14 lg:pt-18 lg:pb-20', className]}>
+  <div class:list={['container-site', hasAside && 'grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14']}>
+    <div>
+      <p class="label flex items-center gap-2 text-muted">
+        <span class="size-2.5 rounded-full bg-accent ring-[3px] ring-fg ring-inset" aria-hidden="true"></span>{eyebrow}
+      </p>
+      <h1 class="mt-5 max-w-[18ch] text-[clamp(2.375rem,5.5vw,4rem)] leading-[1.05]" set:html={renderMarks(title)} />
+      {intro && <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">{intro}</p>}
+      <slot />
+    </div>
+    {hasAside && <div><slot name="aside" /></div>}
+  </div>
+</section>

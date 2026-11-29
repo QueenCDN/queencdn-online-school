@@ -1,0 +1,41 @@
+---
+/** Free lesson lead magnet: hero with three steps, then the lesson ticket + form block. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Icon from '../components/ui/Icon.astro';
+import FreeLessonBlock from '../components/sections/FreeLessonBlock.astro';
+import FaqChat from '../components/sections/FaqChat.astro';
+import { freeLesson } from '../data/pages';
+import { breadcrumbSchema } from '../lib/schema';
+
+const p = freeLesson.page;
+const faq = [
+  { question: 'Is it really free?', answer: 'Yes. No card, no trial that turns into a subscription. You get one lesson, a mini task and a mentor comment.' },
+  { question: 'Which lesson will I get?', answer: 'The real first lesson of the course in the direction you choose: Design, Code, Marketing or Data.' },
+  { question: 'Will someone call me?', answer: 'No. We only send one email with the lesson link. If you want advice, you can write to us yourself.' },
+];
+---
+
+<BaseLayout
+  title="Free First Lesson"
+  description="Try a real Brightpath lesson for free: a 40-minute video, a mini task and mentor feedback in design, code, marketing or data. No card and no sales calls."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Free lesson', path: '/free-lesson' }])]}
+>
+  <PageHero eyebrow={p.eyebrow} title={p.title} intro={p.intro}>
+    <ol class="mt-10 grid gap-3 sm:grid-cols-3">
+      {
+        p.steps.map((s) => (
+          <li class="rounded-[1.5rem] bg-white p-5">
+            <span class="grid size-11 place-items-center rounded-full bg-accent" aria-hidden="true"><Icon name={s.icon} size={20} /></span>
+            <h2 class="mt-4 text-base">{s.title}</h2>
+            <p class="mt-1.5 text-[0.9375rem] text-muted">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </PageHero>
+
+  <FreeLessonBlock heading={false} />
+
+  <FaqChat items={faq} title="Before you *sign up*" eyebrow="FAQ" id="free-faq" group="faq-free" />
+</BaseLayout>

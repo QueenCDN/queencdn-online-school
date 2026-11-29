@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PickerHero from '../components/sections/home/PickerHero.astro';
+import CourseShelf from '../components/sections/home/CourseShelf.astro';
+import Journey from '../components/sections/home/Journey.astro';
+import ClassroomPreview from '../components/sections/home/ClassroomPreview.astro';
+import ReportCard from '../components/sections/home/ReportCard.astro';
+import FreeLessonBlock from '../components/sections/FreeLessonBlock.astro';
+import FaqChat from '../components/sections/FaqChat.astro';
+import { homeFaq } from '../data/faq';
+import { home } from '../data/pages';
+import { faqSchema } from '../lib/schema';
+---
+
+<BaseLayout schema={[faqSchema(homeFaq)]}>
+  <PickerHero />
+  <CourseShelf />
+  <Journey />
+  <ClassroomPreview />
+  <ReportCard />
+  <FreeLessonBlock />
+  <FaqChat items={homeFaq} eyebrow={home.faq.eyebrow} title={home.faq.title} intro={home.faq.intro} />
+</BaseLayout>

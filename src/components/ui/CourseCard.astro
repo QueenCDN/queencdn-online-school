@@ -1,0 +1,54 @@
+---
+/** White course card with its cover, category chip, facts, module bar and price "from". */
+import type { CollectionEntry } from 'astro:content';
+import { ArrowRight } from '@lucide/astro';
+import CourseCover from '../covers/CourseCover.astro';
+import { eur } from '../../lib/text';
+import { monthly } from '../../data/pricing';
+import { home } from '../../data/pages';
+
+interface Props {
+  course: CollectionEntry<'courses'>;
+  wide?: boolean;
+  class?: string;
+}
+
+const { course, wide = false, class: className = '' } = Astro.props;
+const c = course.data;
+const cat = home.shelf.categories[c.category];
+---
+
+<article
+  class:list={['group relative flex flex-col rounded-[1.75rem] bg-white p-3 pb-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]', className]}
+  data-category={c.category}
+>
+  <CourseCover kind={c.cover} size={wide ? 'lg' : 'sm'} class="aspect-[16/10]" />
+  <div class="mx-2 mt-4 mb-2 flex items-center justify-between gap-2">
+    <span class="rounded-full bg-sky px-3 py-1 text-[0.8125rem] font-semibold text-fg">{cat}</span>
+    {c.badge && <span class="rounded-full bg-accent px-3 py-1 text-[0.8125rem] font-semibold">{c.badge}</span>}
+  </div>
+  <h3 class:list={['mx-2 leading-[1.2]', wide ? 'text-[1.375rem] lg:text-[1.5rem]' : 'text-[1.1875rem]']}>
+    <a href={`/courses/${course.id}`} class="after:absolute after:inset-0 after:rounded-[1.75rem] focus-visible:outline-none">
+      {wide ? c.shortTitle : c.shortTitle}
+    </a>
+  </h3>
+  <p class="mx-2 mt-2 text-sm text-muted">{c.weeks} weeks · {c.level} · {c.modules.length} modules</p>
+  {
+    wide && (
+      <div class="mx-2 mt-3.5 flex gap-1" aria-hidden="true">
+        {c.modules.map(() => (
+          <i class="h-[7px] flex-1 rounded-full bg-primary" />
+        ))}
+      </div>
+    )
+  }
+  <div class="mx-2 mt-auto flex items-center justify-between gap-3 pt-4">
+    <p class="font-heading text-[1.1875rem] font-bold tracking-[-0.02em]">
+      <span class="font-body text-sm font-medium text-muted">from</span> {eur(c.prices.basic)}
+      {wide && <span class="font-body text-[0.8125rem] font-medium text-muted"> or {eur(monthly(c.prices.basic))}/mo</span>}
+    </p>
+    <span class="grid size-11 place-items-center rounded-full bg-sky text-primary transition-colors group-hover:bg-primary group-hover:text-white" aria-hidden="true">
+      <ArrowRight size={18} />
+    </span>
+  </div>
+</article>

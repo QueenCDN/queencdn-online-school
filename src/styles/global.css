@@ -1,0 +1,214 @@
+@import 'tailwindcss';
+
+/*
+ * Brightpath Academy design tokens (docs/design.md → Design Direction).
+ * Cream page, Ink text, Cobalt for action, Sky tint, one accent: Sunbeam.
+ */
+@theme {
+  --color-bg: #fbf7f0; /* Cream */
+  --color-surface: #ffffff; /* White cards */
+  --color-fg: #18202a; /* Ink */
+  --color-muted: #5b6573; /* Slate */
+  --color-line: rgb(24 32 42 / 0.1);
+
+  --color-primary: #2d5bff; /* Cobalt */
+  --color-primary-hover: #1f47e0;
+  --color-sky: #e6ecff; /* Cobalt tint */
+  --color-sky-text: #f1f4ff; /* light text on Cobalt */
+  --color-accent: #ffd84d; /* Sunbeam */
+
+  /* Code editor cover */
+  --color-code-text: #c9d1dd;
+  --color-code-key: #8fa8ff;
+  --color-code-dim: #6b7686;
+  --color-code-dot: #3a4452;
+
+  --color-streak: #b07800; /* flame icon on white */
+
+  /* Dark blocks (footer, journey) */
+  --color-ink-2: #222c38;
+  --color-ink-muted: #aeb7c4;
+
+  --font-heading: 'Unbounded Variable', 'Arial Black', sans-serif;
+  --font-body: 'Golos Text Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --radius-card: 1.75rem; /* 28px */
+  --radius-photo: 2rem; /* 32px */
+  --radius-input: 1rem; /* 16px */
+
+  --shadow-lift: 0 12px 32px -16px rgb(24 32 42 / 0.25);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    font-size: 100%;
+    scroll-behavior: smooth;
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-fg);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 77.5rem; /* 1240px */
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Section rhythm: 72 / 104 / 128px */
+@utility section-y {
+  padding-block: 4.5rem;
+
+  @media (width >= 48rem) {
+    padding-block: 6.5rem;
+  }
+
+  @media (width >= 80rem) {
+    padding-block: 8rem;
+  }
+}
+
+/* Small uppercase eyebrow label */
+@utility label {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Hand-drawn highlighter stroke behind a word: <span class="mark">skill</span> */
+@utility mark {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: -0.1em;
+    right: -0.1em;
+    bottom: 0.04em;
+    height: 0.44em;
+    background: var(--color-accent);
+    border-radius: 0.3em 0.5em 0.2em 0.6em;
+    transform: rotate(-1.5deg);
+  }
+}
+
+/* Highlighter for longer phrases that may wrap */
+@utility mark-inline {
+  background: linear-gradient(transparent 58%, var(--color-accent) 58%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.1em;
+}
+
+/* ---------- Forms ---------- */
+@utility field {
+  display: block;
+  width: 100%;
+  min-height: 3.375rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-input);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+
+  &::placeholder {
+    color: var(--color-muted);
+    opacity: 0.7;
+  }
+  &:hover {
+    border-color: rgb(24 32 42 / 0.3);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background-color: #fff;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Motion ---------- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Skip layout/paint of off-screen sections until they are near the viewport */
+main > section:not(:first-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

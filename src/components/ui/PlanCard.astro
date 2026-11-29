@@ -1,0 +1,57 @@
+---
+/**
+ * Study plan card. Pass `price` for a course page (with "Choose" that preselects the plan in the enroll form),
+ * or leave it out on the Pricing page to show "from" prices.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Check } from '@lucide/astro';
+import Button from './Button.astro';
+import { eur } from '../../lib/text';
+import { monthly } from '../../data/pricing';
+
+interface Props {
+  plan: CollectionEntry<'plans'>;
+  price?: number;
+  fromPrice?: number;
+  href?: string;
+  cta?: string;
+  class?: string;
+}
+
+const { plan, price, fromPrice, href = '#enroll', cta = 'Choose', class: className = '' } = Astro.props;
+const p = plan.data;
+const hl = p.highlight;
+const shown = price ?? fromPrice;
+---
+
+<article
+  class:list={[
+    'relative flex flex-col rounded-[1.75rem] p-6 sm:p-8',
+    hl ? 'bg-primary text-white lg:-my-4 lg:py-12' : 'bg-white',
+    className,
+  ]}
+>
+  {p.badge && <span class="absolute -top-4 right-6 rotate-[4deg] rounded-full bg-accent px-4 py-2 font-heading text-sm font-bold text-fg">{p.badge}</span>}
+  <h3 class="text-[1.375rem]">{p.name}</h3>
+  <p class:list={['mt-1 text-[0.9375rem]', hl ? 'text-sky-text' : 'text-muted']}>{p.tagline}</p>
+  {
+    shown !== undefined && (
+      <p class="mt-6">
+        {price === undefined && <span class:list={['text-sm font-medium', hl ? 'text-sky-text' : 'text-muted']}>from </span>}
+        <span class="font-heading text-[2.75rem] leading-none font-bold tracking-[-0.03em]">{eur(shown)}</span>
+        <span class:list={['mt-2 block text-sm', hl ? 'text-sky-text' : 'text-muted']}>or 6 × {eur(monthly(shown))} with no fees</span>
+      </p>
+    )
+  }
+  <ul class="mt-7 mb-8 grid gap-3 text-[0.9375rem]">
+    {
+      p.features.map((f) => (
+        <li class="flex gap-3">
+          <Check size={18} stroke-width={2.6} class:list={['mt-0.5 shrink-0', hl ? 'text-accent' : 'text-primary']} aria-hidden="true" />
+          <span>{f}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <Button href={href} variant={hl ? 'sun' : 'outline'} arrow={hl} class="mt-auto w-full" data-choose-plan={plan.id}>{cta}</Button>
+</article>

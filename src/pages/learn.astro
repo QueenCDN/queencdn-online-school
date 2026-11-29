@@ -1,0 +1,372 @@
+---
+/**
+ * Demo classroom. App layout without the site header/footer.
+ * Server renders the program and the first open lesson; the browser handles switching lessons,
+ * tabs, the task checklist and progress (localStorage: bp-student, bp-done).
+ */
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { Flame, LogOut, Lock, Play, Check, ArrowRight, MessageCircle, CalendarDays, Info } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/ui/Logo.astro';
+import { classroom, lessonDetails, genericLesson } from '../data/classroom';
+import { learnPage as L } from '../data/pages';
+
+const course = (await getEntry('courses', classroom.courseSlug))!;
+const teacher = (await getEntry(course.data.teacher))!;
+
+// Flat lesson list with module info
+const lessons = course.data.modules.flatMap((m, mi) =>
+  m.lessons.map((title) => {
+    const d = lessonDetails[title] ?? genericLesson;
+    return { title, module: mi, weeks: m.weeks, moduleTitle: m.title, locked: mi >= classroom.unlockedModules, ...d };
+  }),
+);
+const startIndex = classroom.doneByDefault;
+const cur = lessons[startIndex];
+const total = lessons.length;
+const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const today = 3;
+---
+
+<BaseLayout title="My Classroom" description="Brightpath demo classroom: lessons by module, weekly tasks, mentor feedback and progress. This is a demo page; progress is saved only in your browser." noindex bare>
+  <div class="min-h-dvh bg-bg" data-learn data-lessons={JSON.stringify(lessons)} data-default-done={classroom.doneByDefault} data-demo-name={classroom.demoStudent}>
+    <!-- Top bar -->
+    <header class="sticky top-0 z-30 border-b border-line bg-white">
+      <div class="flex h-16 items-center gap-3 px-4 sm:gap-5 sm:px-6">
+        <Logo />
+        <p class="ml-2 hidden truncate text-sm text-muted md:block">
+          <a href="/courses" class="hover:text-fg">{L.myCourses}</a> / <b class="font-semibold text-fg">{course.data.shortTitle}</b>
+        </p>
+        <div class="ml-auto flex items-center gap-2 sm:gap-4">
+          <span class="hidden items-center gap-1.5 rounded-full bg-accent/40 px-3 py-1.5 text-sm font-semibold sm:flex">
+            <Flame size={16} class="text-streak" aria-hidden="true" />{classroom.streakDays}-{L.streak}
+          </span>
+          <span class="hidden text-sm font-semibold sm:inline" data-student-name>{classroom.demoStudent}</span>
+          <span class="grid size-9 place-items-center rounded-full bg-accent font-heading text-xs font-bold" data-student-initials aria-hidden="true">LK</span>
+          <button type="button" class="grid size-11 place-items-center rounded-full text-muted hover:bg-bg hover:text-fg" aria-label={L.logout} data-logout>
+            <LogOut size={19} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <p class="flex items-center justify-center gap-2 bg-sky px-4 py-1.5 text-center text-[0.8125rem]"><Info size={14} class="shrink-0 text-primary" aria-hidden="true" />{L.demoBanner}</p>
+    </header>
+
+    <div class="grid lg:grid-cols-[20rem_1fr_21rem]">
+      <!-- Program -->
+      <aside class="border-line bg-white lg:sticky lg:top-[6.25rem] lg:h-[calc(100dvh-6.25rem)] lg:overflow-y-auto lg:border-r" aria-label="Course program">
+        <details class="group lg:contents" open data-program>
+          <summary class="flex cursor-pointer list-none items-center justify-between border-b border-line px-4 py-3 font-semibold lg:hidden [&::-webkit-details-marker]:hidden">
+            Course program <span class="text-sm text-muted" data-progress-short>{startIndex}/{total}</span>
+          </summary>
+          <div class="p-4 lg:p-5">
+            <div class="flex items-center gap-4 rounded-[1.375rem] bg-sky p-4">
+              <svg width="56" height="56" viewBox="0 0 40 40" class="shrink-0" aria-hidden="true">
+                <circle cx="20" cy="20" r="16" fill="none" stroke="#fff" stroke-width="5"></circle>
+                <circle cx="20" cy="20" r="16" fill="none" class="stroke-primary transition-[stroke-dashoffset] duration-500" stroke-width="5" pathLength="100" stroke-dasharray="100" stroke-dashoffset={100 - Math.round((startIndex / total) * 100)} transform="rotate(-90 20 20)" stroke-linecap="round" data-ring></circle>
+              </svg>
+              <p>
+                <b class="block font-heading text-2xl leading-none" data-progress-pct>{Math.round((startIndex / total) * 100)}%</b>
+                <span class="text-[0.8125rem] text-muted"><span data-progress-count>{startIndex} of {total}</span> {L.lessonsOf} {L.progress}</span>
+              </p>
+            </div>
+            <ol class="mt-5 grid gap-4">
+              {
+                course.data.modules.map((m, mi) => (
+                  <li>
+                    <p class="flex justify-between gap-2 font-heading text-[0.8125rem] font-semibold">
+                      <span>{m.weeks} · {m.title}</span>
+                    </p>
+                    <ul class="mt-1.5 grid gap-0.5">
+                      {lessons.map((l, i) =>
+                        l.module === mi ? (
+                          <li>
+                            <button
+                              type="button"
+                              data-lesson={i}
+                              disabled={l.locked}
+                              class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-muted transition-colors hover:bg-bg hover:text-fg disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted aria-[current=true]:bg-bg aria-[current=true]:font-semibold aria-[current=true]:text-fg aria-[current=true]:shadow-[inset_3px_0_0_var(--color-primary)]"
+                            >
+                              {l.locked ? (
+                                <Lock size={15} class="shrink-0" aria-hidden="true" />
+                              ) : (
+                                <span class="lesson-dot grid size-[1.125rem] shrink-0 place-items-center rounded-full border-2 border-line text-white" aria-hidden="true">
+                                  <Check size={10} stroke-width={4} />
+                                </span>
+                              )}
+                              <span class="flex-1">{l.title}</span>
+                              <span class="text-xs font-normal text-muted">{l.locked ? L.locked : `${l.minutes} min`}</span>
+                              <span class="sr-only" data-lesson-state></span>
+                            </button>
+                          </li>
+                        ) : null,
+                      )}
+                    </ul>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+        </details>
+      </aside>
+
+      <!-- Lesson -->
+      <section class="min-w-0 p-4 sm:p-6 lg:p-8" aria-labelledby="lesson-title">
+        <p class="label text-muted" data-lesson-kicker>{cur.weeks} · Lesson {startIndex + 1}</p>
+        <h1 id="lesson-title" class="mt-2 text-[clamp(1.75rem,3vw,2.25rem)] leading-tight" data-lesson-title>{cur.title}</h1>
+
+        <div class="relative mt-5 grid aspect-[16/8] place-items-center overflow-hidden rounded-[1.5rem] bg-fg">
+          <div class="absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.05)_1px,transparent_1px)] [background-size:40px_40px]" aria-hidden="true"></div>
+          <div class="absolute top-[14%] -bottom-[10%] left-[12%] w-[20%] rounded-[1.25rem] bg-white" aria-hidden="true"></div>
+          <div class="absolute top-[14%] -bottom-[10%] left-[36%] w-[20%] rounded-[1.25rem] border-2 border-dashed border-muted bg-ink-2" aria-hidden="true"></div>
+          <button type="button" class="relative grid size-16 place-items-center rounded-full bg-accent transition-transform hover:scale-105 sm:size-20" aria-label="Play lesson video (demo)" data-play>
+            <Play size={30} class="fill-fg text-fg" aria-hidden="true" />
+          </button>
+          <div class="absolute inset-x-4 bottom-4 flex items-center gap-3 text-[0.8125rem] text-white" aria-hidden="true">
+            <span>00:00</span>
+            <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20"><i class="block h-full w-0 rounded-full bg-accent transition-[width] duration-[2s]" data-video-bar></i></span>
+            <span data-lesson-duration>{cur.minutes}:00</span>
+          </div>
+        </div>
+
+        <div class="mt-5 flex gap-2" role="tablist" aria-label="Lesson content">
+          {
+            (['task', 'notes', 'mentor'] as const).map((t, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${t}`}
+                aria-controls={`panel-${t}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                data-tab={t}
+                class="min-h-10 rounded-full bg-white px-4 text-sm font-semibold shadow-[0_0_0_1px_var(--color-line)] aria-selected:bg-fg aria-selected:text-white aria-selected:shadow-none"
+              >
+                {L.tabs[t]}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="mt-4 rounded-[1.5rem] bg-white p-5 sm:p-6">
+          <div role="tabpanel" id="panel-task" aria-labelledby="tab-task">
+            <h2 class="text-lg">{L.taskTitle}</h2>
+            <ul class="mt-3 grid" data-task-list>
+              {
+                cur.task.map((t) => (
+                  <li class="border-t border-dashed border-line py-2.5">
+                    <label class="flex cursor-pointer items-center gap-3">
+                      <input type="checkbox" class="size-5 shrink-0 accent-primary" />
+                      <span>{t}</span>
+                    </label>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden>
+            <h2 class="text-lg">Lesson notes</h2>
+            <div class="mt-3 grid gap-3 leading-relaxed text-muted" data-notes>{cur.notes.map((n) => <p>{n}</p>)}</div>
+          </div>
+          <div role="tabpanel" id="panel-mentor" aria-labelledby="tab-mentor" hidden>
+            <h2 class="text-lg">{L.mentorTitle}</h2>
+            <div class="mt-3 flex gap-3" data-mentor-wrap>
+              <Image src={teacher.data.photo} alt="" width={88} height={88} class="size-11 shrink-0 rounded-full object-cover" style={teacher.data.focus ? `object-position:${teacher.data.focus}` : undefined} />
+              <p class="rounded-[1.125rem] rounded-tl-md bg-sky px-4 py-3" data-mentor>{cur.mentor ?? L.noMentor}</p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button type="button" class="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-white transition-colors hover:bg-primary-hover aria-pressed:bg-fg" aria-pressed="false" data-mark>
+              <Check size={18} aria-hidden="true" /><span data-mark-label>{L.markDone}</span>
+            </button>
+            <button type="button" class="group/n inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-fg px-5 font-semibold transition-colors hover:bg-fg hover:text-white" data-next>
+              {L.next}<ArrowRight size={18} class="transition-transform group-hover/n:translate-x-1" aria-hidden="true" />
+            </button>
+          </div>
+          <p class="mt-4 text-sm text-muted" data-finished hidden>{L.finished}</p>
+        </div>
+      </section>
+
+      <!-- Right column -->
+      <aside class="grid content-start gap-4 p-4 sm:p-6 lg:py-8 lg:pr-6 lg:pl-0" aria-label="Your week">
+        <div class="rounded-[1.5rem] bg-white p-5">
+          <h2 class="flex items-center gap-2 text-[0.9375rem]"><MessageCircle size={18} class="text-primary" aria-hidden="true" />{L.mentorTitle}</h2>
+          <div class="mt-3 flex items-center gap-3">
+            <Image src={teacher.data.photo} alt="" width={80} height={80} class="size-10 rounded-full object-cover" style={teacher.data.focus ? `object-position:${teacher.data.focus}` : undefined} />
+            <p class="text-sm leading-tight"><b class="block">{teacher.data.name}</b><span class="text-muted">on “Low-fi wireframes”</span></p>
+          </div>
+          <p class="mt-3 rounded-[1rem] rounded-tl-md bg-sky px-4 py-3 text-sm">{lessonDetails['Low-fi wireframes'].mentor}</p>
+        </div>
+        <div class="rounded-[1.5rem] bg-white p-5">
+          <h2 class="flex items-center gap-2 text-[0.9375rem]"><Flame size={18} class="text-streak" aria-hidden="true" />{L.weekTitle}</h2>
+          <ol class="mt-3 grid grid-cols-7 gap-1.5 text-center text-xs text-muted">
+            {days.map((d, i) => (
+              <li>
+                {d}
+                <span class:list={['mt-1 block h-8 rounded-lg', i <= today ? 'bg-accent' : 'bg-bg', i === today && 'ring-2 ring-primary']} />
+                <span class="sr-only">{i <= today ? 'studied' : 'not yet'}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="rounded-[1.5rem] bg-white p-5">
+          <h2 class="flex items-center gap-2 text-[0.9375rem]"><CalendarDays size={18} class="text-primary" aria-hidden="true" />{L.upcomingTitle}</h2>
+          <ul class="mt-3 grid gap-2 text-sm">
+            {classroom.upcoming.map((u) => <li><b class="font-semibold">{u.when}</b> <span class="text-muted">· {u.what}</span></li>)}
+          </ul>
+        </div>
+        <div class="rounded-[1.5rem] bg-primary p-5 text-white">
+          <p class="text-[0.8125rem] text-sky-text">{L.upNext}</p>
+          <p class="mt-1 font-heading text-lg font-semibold" data-upnext>{lessons[startIndex + 1]?.title}</p>
+          <button type="button" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-fg transition-colors hover:bg-white" data-continue>
+            {L.continue}<ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  [data-lesson][data-done='true'] .lesson-dot {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  [data-lesson]:not([data-done='true']) .lesson-dot svg {
+    display: none;
+  }
+  [data-lesson][aria-current='true']:not([data-done='true']) .lesson-dot {
+    border-color: var(--color-primary);
+  }
+</style>
+
+<script>
+  type Lesson = { title: string; weeks: string; module: number; locked: boolean; minutes: number; notes: string[]; task: string[]; mentor?: string };
+
+  const root = document.querySelector<HTMLElement>('[data-learn]');
+  if (root) {
+    const lessons: Lesson[] = JSON.parse(root.dataset.lessons ?? '[]');
+    const open = lessons.map((l, i) => (l.locked ? -1 : i)).filter((i) => i >= 0);
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const store = {
+      get(k: string) {
+        try {
+          return localStorage.getItem(k);
+        } catch {
+          return null;
+        }
+      },
+      set(k: string, v: string) {
+        try {
+          localStorage.setItem(k, v);
+        } catch {
+          /* ignore */
+        }
+      },
+    };
+
+    // Student
+    const name = store.get('bp-student') ?? root.dataset.demoName ?? 'Student';
+    if (!store.get('bp-student')) store.set('bp-student', name);
+    $('[data-student-name]').textContent = name;
+    $('[data-student-initials]').textContent = name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+    $('[data-logout]').addEventListener('click', () => {
+      try {
+        localStorage.removeItem('bp-student');
+      } catch {}
+      location.href = '/login';
+    });
+
+    // Progress
+    const defaultDone = Array.from({ length: Number(root.dataset.defaultDone ?? 0) }, (_, i) => i);
+    let done: number[] = JSON.parse(store.get('bp-done') ?? 'null') ?? defaultDone;
+    let current = open.find((i) => !done.includes(i)) ?? open[open.length - 1];
+
+    const renderProgress = () => {
+      const pct = Math.round((done.length / lessons.length) * 100);
+      $('[data-progress-pct]').textContent = `${pct}%`;
+      $('[data-progress-count]').textContent = `${done.length} of ${lessons.length}`;
+      $('[data-progress-short]').textContent = `${done.length}/${lessons.length}`;
+      $('[data-ring]').setAttribute('stroke-dashoffset', String(100 - pct));
+      root.querySelectorAll<HTMLButtonElement>('[data-lesson]').forEach((b) => {
+        const i = Number(b.dataset.lesson);
+        b.dataset.done = String(done.includes(i));
+        b.setAttribute('aria-current', String(i === current));
+        const state = b.querySelector('[data-lesson-state]');
+        if (state) state.textContent = lessons[i].locked ? ', locked' : done.includes(i) ? ', done' : '';
+      });
+      const isDone = done.includes(current);
+      const mark = $('[data-mark]');
+      mark.setAttribute('aria-pressed', String(isDone));
+      $('[data-mark-label]').textContent = isDone ? 'Done' : 'Mark as done';
+      const allDone = open.every((i) => done.includes(i));
+      $('[data-finished]').hidden = !allDone;
+      const nextIdx = open.find((i) => i > current);
+      $('[data-upnext]').textContent = nextIdx !== undefined ? lessons[nextIdx].title : lessons[open[open.length - 1] + 1]?.title ?? '—';
+    };
+
+    const renderLesson = () => {
+      const l = lessons[current];
+      $('[data-lesson-kicker]').textContent = `${l.weeks} · Lesson ${current + 1}`;
+      $('[data-lesson-title]').textContent = l.title;
+      $('[data-lesson-duration]').textContent = `${l.minutes}:00`;
+      $('[data-notes]').innerHTML = '';
+      l.notes.forEach((n) => {
+        const p = document.createElement('p');
+        p.textContent = n;
+        $('[data-notes]').append(p);
+      });
+      const list = $('[data-task-list]');
+      list.innerHTML = '';
+      l.task.forEach((t) => {
+        const li = document.createElement('li');
+        li.className = 'border-t border-dashed border-line py-2.5';
+        li.innerHTML = '<label class="flex cursor-pointer items-center gap-3"><input type="checkbox" class="size-5 shrink-0 accent-primary" /><span></span></label>';
+        li.querySelector('span')!.textContent = t;
+        (li.querySelector('input') as HTMLInputElement).checked = done.includes(current);
+        list.append(li);
+      });
+      $('[data-mentor]').textContent = l.mentor ?? 'No comments yet. Send your task and your mentor replies within 48 hours.';
+      ($('[data-video-bar]') as HTMLElement).style.width = '0';
+      renderProgress();
+    };
+
+    const go = (i: number) => {
+      current = i;
+      renderLesson();
+      $('[data-lesson-title]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-lesson]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.lesson))));
+    $('[data-mark]').addEventListener('click', () => {
+      done = done.includes(current) ? done.filter((d) => d !== current) : [...done, current];
+      store.set('bp-done', JSON.stringify(done));
+      root.querySelectorAll<HTMLInputElement>('[data-task-list] input').forEach((c) => (c.checked = done.includes(current)));
+      renderProgress();
+    });
+    const next = () => {
+      const n = open.find((i) => i > current);
+      if (n !== undefined) go(n);
+    };
+    $('[data-next]').addEventListener('click', next);
+    $('[data-continue]').addEventListener('click', next);
+    $('[data-play]').addEventListener('click', () => (($('[data-video-bar]') as HTMLElement).style.width = '35%'));
+
+    // Tabs
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        tabs.forEach((x) => {
+          const on = x === t;
+          x.setAttribute('aria-selected', String(on));
+          document.getElementById(`panel-${x.dataset.tab}`)!.hidden = !on;
+        });
+      }),
+    );
+
+    // Collapse the program on phones
+    if (matchMedia('(max-width: 63.99rem)').matches) ($('[data-program]') as HTMLDetailsElement).open = false;
+
+    renderLesson();
+  }
+</script>

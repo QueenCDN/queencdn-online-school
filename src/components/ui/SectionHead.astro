@@ -1,0 +1,32 @@
+---
+/**
+ * Section head: dotted eyebrow, Unbounded title with *highlighter* words, intro on the right.
+ */
+import { renderMarks } from '../../lib/text';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  id?: string;
+  as?: 'h1' | 'h2';
+  tone?: 'light' | 'dark';
+  class?: string;
+  /** Always stack title and intro (narrow columns) */
+  stack?: boolean;
+}
+
+const { eyebrow, title, intro, id, as: Heading = 'h2', tone = 'light', class: className = '', stack = false } = Astro.props;
+---
+
+<div class:list={['flex flex-col gap-5', !stack && 'lg:flex-row lg:items-end lg:justify-between lg:gap-16', className]} data-reveal>
+  <div>
+    <p class:list={['label flex items-center gap-2', tone === 'light' ? 'text-muted' : 'text-ink-muted']}>
+      <span class:list={['size-2.5 rounded-full bg-accent ring-[3px] ring-inset', tone === 'light' ? 'ring-fg' : 'ring-white']} aria-hidden="true"></span>
+      {eyebrow}
+    </p>
+    <Heading id={id} class="mt-3.5 max-w-[16ch] text-[clamp(2rem,4.5vw,3.375rem)] leading-[1.06]" set:html={renderMarks(title)} />
+  </div>
+  {intro && <p class:list={['max-w-sm leading-relaxed lg:pb-1.5', tone === 'light' ? 'text-muted' : 'text-ink-muted']}>{intro}</p>}
+  <slot />
+</div>

@@ -1,0 +1,135 @@
+---
+/**
+ * Course cover built from the tools and outputs of the course (no photos of people).
+ * Pure HTML/SVG in brand colours, decorative (aria-hidden).
+ */
+interface Props {
+  kind: 'ux' | 'frontend' | 'python' | 'branding' | 'performance' | 'content';
+  class?: string;
+  /** Wider covers can show more detail */
+  size?: 'sm' | 'lg';
+}
+
+const { kind, class: className = '', size = 'sm' } = Astro.props;
+const lg = size === 'lg';
+---
+
+<div class:list={['cover relative overflow-hidden rounded-[1.25rem] select-none', className]} aria-hidden="true">
+  {
+    kind === 'ux' && (
+      <div class="absolute inset-0 bg-sky">
+        <div class="absolute top-[12%] left-[14%] h-[100%] w-[34%] rounded-[1.4rem] bg-white p-[3%] shadow-[0_0_0_2px_var(--color-fg)]">
+          <i class="mb-[8%] block h-[6%] w-1/2 rounded-md bg-sky" />
+          <i class="mb-[8%] block h-[22%] rounded-lg bg-sky" />
+          <i class="mb-[8%] block h-[14%] rounded-lg bg-sky" />
+          <i class="block h-[14%] rounded-lg bg-sky" />
+        </div>
+        <span class="absolute top-[11%] left-[54%] rounded-md bg-primary px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white">Frame 12</span>
+        <div class="absolute top-[22%] left-[54%] h-[38%] w-[32%] rounded-xl border-2 border-primary bg-white">
+          <i class="absolute -top-1.5 -left-1.5 size-2.5 border-2 border-primary bg-white" />
+          <i class="absolute -right-1.5 -bottom-1.5 size-2.5 border-2 border-primary bg-white" />
+          <b class="absolute inset-[14%] rounded-lg bg-accent" />
+        </div>
+        <svg class="absolute top-[55%] left-[80%] w-[8%] min-w-5" viewBox="0 0 24 24">
+          <path d="M4 2l16 9-7 2-3 7z" class="fill-fg" stroke="#fff" stroke-width="1.5" />
+        </svg>
+        {lg && <span class="absolute bottom-[10%] left-[56%] rotate-[-4deg] rounded-full bg-accent px-3 py-1 font-heading text-xs font-bold">v2 tested</span>}
+      </div>
+    )
+  }
+  {
+    kind === 'frontend' && (
+      <div class="absolute inset-0 bg-fg p-[5%] font-mono text-[clamp(0.6875rem,1.1vw,0.8125rem)] leading-[1.8] text-code-text">
+        <div class="mb-[4%] flex gap-1.5">
+          <i class="size-2.5 rounded-full bg-code-dot" />
+          <i class="size-2.5 rounded-full bg-code-dot" />
+          <i class="size-2.5 rounded-full bg-code-dot" />
+        </div>
+        <div><span class="text-code-key">const</span> <span class="text-white">Button</span> = ({'{'} label {'}'}) =&gt; (</div>
+        <div class="pl-[4%]"><span class="text-code-dim">&lt;</span><span class="text-code-key">button</span> <span class="text-white">class</span>=<span class="text-accent">"cta"</span><span class="text-code-dim">&gt;</span></div>
+        <div class="pl-[8%]">{'{'}label{'}'}</div>
+        <div class="pl-[4%]"><span class="text-code-dim">&lt;/</span><span class="text-code-key">button</span><span class="text-code-dim">&gt;</span></div>
+        <div>);</div>
+        {lg && (
+          <>
+            <div class="mt-[2%] hidden sm:block"><span class="text-code-key">export default</span> <span class="text-white">function</span> App() {'{'}</div>
+            <div class="hidden pl-[4%] sm:block"><span class="text-code-key">return</span> &lt;<span class="text-white">Button</span> label=<span class="text-accent">"Start today"</span> /&gt;;</div>
+            <div class="hidden sm:block">{'}'}</div>
+          </>
+        )}
+        <span class="absolute right-[5%] bottom-[7%] rounded-full bg-primary px-3.5 py-1.5 font-body text-xs font-semibold text-white">Start today</span>
+      </div>
+    )
+  }
+  {
+    kind === 'python' && (
+      <div class="absolute inset-0 bg-white p-[5%]">
+        <div class="rounded-xl bg-bg px-3 py-2 font-mono text-[clamp(0.625rem,1vw,0.75rem)] text-fg">
+          <span class="text-primary">In [3]:</span> df.groupby("city").sales.sum()
+        </div>
+        <div class="absolute inset-x-[5%] bottom-[8%] flex h-[56%] items-end gap-[3%] border-b-2 border-fg">
+          {[40, 62, 92, 55, 74, 48].map((h, i) => (
+            <i class:list={['flex-1 rounded-t-lg', i === 2 ? 'bg-accent' : 'bg-primary']} style={`height:${h}%`} />
+          ))}
+        </div>
+      </div>
+    )
+  }
+  {
+    kind === 'branding' && (
+      <div class="absolute inset-0 grid grid-cols-2 gap-[4%] bg-accent p-[5%]">
+        <div class="grid place-items-center rounded-2xl bg-white">
+          <svg class="w-[42%]" viewBox="0 0 54 54">
+            <circle cx="20" cy="27" r="16" class="fill-primary" />
+            <rect x="26" y="11" width="22" height="32" rx="11" class="fill-fg" />
+          </svg>
+        </div>
+        <div class="grid place-items-center rounded-2xl bg-white font-heading text-[clamp(1.75rem,4vw,3rem)] font-bold tracking-[-0.04em]">Aa</div>
+        <div class="flex items-center justify-center gap-[6%] rounded-2xl bg-white">
+          <i class="size-[22%] rounded-full bg-primary" />
+          <i class="size-[22%] rounded-full bg-fg" />
+          <i class="size-[22%] rounded-full bg-accent ring-1 ring-fg ring-inset" />
+        </div>
+        <div class="grid place-items-center rounded-2xl bg-white">
+          <svg class="w-[40%]" viewBox="0 0 54 54">
+            <path d="M8 46 27 8l19 38Z" fill="none" class="stroke-fg" stroke-width="5" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+    )
+  }
+  {
+    kind === 'performance' && (
+      <div class="absolute inset-0 bg-primary">
+        <div class="absolute top-[7%] bottom-[7%] left-[5%] w-[40%] rounded-2xl bg-white p-[3%]">
+          <i class="block h-[46%] rounded-xl bg-accent" />
+          <i class="mt-[8%] block h-2 rounded-full bg-sky" />
+          <i class="mt-[5%] block h-2 w-[70%] rounded-full bg-sky" />
+          <i class="mt-[8%] block h-[14%] w-[60%] rounded-full bg-primary" />
+        </div>
+        <span class="absolute top-[7%] right-[5%] rounded-full bg-accent px-2.5 py-1 font-heading text-[0.6875rem] font-bold text-fg">+38% sales</span>
+        <svg class="absolute top-[24%] right-[5%] h-[62%] w-[46%]" viewBox="0 0 200 120" preserveAspectRatio="none">
+          <path d="M0 120 L0 110 L40 90 L80 96 L120 60 L160 50 L200 12 L200 120Z" fill="rgb(255 255 255 / 0.14)" />
+          <path d="M0 110 L40 90 L80 96 L120 60 L160 50 L200 12" fill="none" class="stroke-accent" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        </svg>
+      </div>
+    )
+  }
+  {
+    kind === 'content' && (
+      <div class="absolute inset-0 grid grid-cols-[1.2fr_1fr] gap-[4%] bg-sky p-[5%]">
+        <div class="grid grid-cols-3 content-center gap-[6%]">
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+            <i class:list={['aspect-square rounded-lg', i === 1 || i === 5 ? 'bg-primary' : i === 3 || i === 7 ? 'bg-accent' : 'bg-white']} />
+          ))}
+        </div>
+        <div class="grid content-start grid-cols-5 gap-[6%] rounded-2xl bg-white p-[8%]">
+          <b class="col-span-5 font-heading text-[0.75rem]">March</b>
+          {[1, 0, 2, 0, 1, 0, 2, 1, 0, 0, 1, 0, 0, 2, 1].map((t) => (
+            <i class:list={['aspect-square rounded-md', t === 1 ? 'bg-primary' : t === 2 ? 'bg-accent' : 'bg-bg']} />
+          ))}
+        </div>
+      </div>
+    )
+  }
+</div>

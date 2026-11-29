@@ -1,0 +1,71 @@
+---
+/** Dark Ink footer with a rounded top: brand + socials, courses, school links, contact. */
+import { getCollection } from 'astro:content';
+import Logo from '../ui/Logo.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
+import { site } from '../../config/site';
+import { navigation, actions } from '../../config/navigation';
+import { footer } from '../../data/pages';
+
+const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+const b = site.business;
+const school = [...navigation.filter((n) => n.href !== '/courses' && n.href !== '/contacts'), actions.freeLesson, actions.login];
+---
+
+<footer class="mt-10 rounded-t-[2rem] bg-fg pt-16 pb-8 text-ink-muted lg:mt-16 lg:rounded-t-[3rem] lg:pt-20">
+  <div class="container-site">
+    <div class="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr] lg:gap-10">
+      <div class="sm:col-span-2 lg:col-span-1">
+        <Logo tone="light" />
+        <p class="mt-4 max-w-xs leading-relaxed">{footer.tagline}</p>
+        <SocialLinks class="mt-6" />
+      </div>
+
+      <div>
+        <h2 class="font-heading text-sm text-white">{footer.columns.courses}</h2>
+        <ul class="mt-4 space-y-2.5">
+          {
+            courses.map((c) => (
+              <li>
+                <a href={`/courses/${c.id}`} class="transition-colors hover:text-white">
+                  {c.data.shortTitle}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="font-heading text-sm text-white">{footer.columns.school}</h2>
+        <ul class="mt-4 space-y-2.5">
+          {
+            school.map((l) => (
+              <li>
+                <a href={l.href} class="transition-colors hover:text-white">
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="font-heading text-sm text-white">{footer.columns.contact}</h2>
+        <ul class="mt-4 space-y-2.5">
+          <li><a href={`mailto:${b.email}`} class="text-white transition-colors hover:text-accent">{b.email}</a></li>
+          <li><a href={site.social.telegram} target="_blank" rel="noopener" class="transition-colors hover:text-white">Telegram</a> · <a href={site.social.whatsapp} target="_blank" rel="noopener" class="transition-colors hover:text-white">WhatsApp</a></li>
+          <li>Mon–Fri, 09:00–19:00 CET</li>
+          <li><a href="/contacts" class="transition-colors hover:text-white">All contacts</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col gap-2 border-t border-white/12 pt-6 text-[0.8125rem] md:flex-row md:justify-between">
+      <p>© {year} {site.name}. {footer.disclaimer}</p>
+      <p>Prices in EUR, VAT included</p>
+    </div>
+  </div>
+</footer>

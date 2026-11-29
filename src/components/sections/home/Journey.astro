@@ -1,0 +1,93 @@
+---
+/**
+ * "The honest 12-week ride": dark rounded block, a mood line drawn from data, and seven stops.
+ * The line dips at "The wall" and climbs to "Demo day".
+ */
+import SectionHead from '../../ui/SectionHead.astro';
+import { journey } from '../../../data/journey';
+import { home } from '../../../data/pages';
+
+const W = 1000;
+const H = 180;
+const pts = journey.map((s, i) => ({ x: ((i + 0.5) / journey.length) * W, y: H - 14 - (s.mood / 100) * (H - 28) }));
+
+// Smooth curve through the points (Catmull-Rom → cubic Bézier)
+const d = pts
+  .map((p, i) => {
+    if (i === 0) return `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+    const p0 = pts[i - 2] ?? pts[i - 1];
+    const p1 = pts[i - 1];
+    const p3 = pts[i + 1] ?? p;
+    const c1x = p1.x + (p.x - p0.x) / 6;
+    const c1y = p1.y + (p.y - p0.y) / 6;
+    const c2x = p.x - (p3.x - p1.x) / 6;
+    const c2y = p.y - (p3.y - p1.y) / 6;
+    return `C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  })
+  .join(' ');
+const j = home.journey;
+---
+
+<section class="mx-2.5 rounded-[2rem] bg-fg text-white lg:mx-6 lg:rounded-[3rem]" aria-labelledby="journey-title">
+  <div class="container-site section-y">
+    <SectionHead id="journey-title" tone="dark" eyebrow={j.eyebrow} title={j.title} intro={j.intro} />
+
+    <div class="relative mt-10 hidden h-44 md:block" data-reveal aria-hidden="true">
+      <span class="label absolute top-0 left-0 text-ink-muted">{j.moodLabel}</span>
+      <svg class="journey-line absolute inset-0 size-full overflow-visible" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+        <path d={d} fill="none" class="stroke-primary" stroke-width="14" stroke-linecap="round" opacity="0.25" vector-effect="non-scaling-stroke"></path>
+        <path d={d} fill="none" class="line stroke-accent" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1"></path>
+      </svg>
+      {
+        pts.map((p, i) => (
+          <span
+            class:list={[
+              'absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-accent',
+              journey[i].tone === 'finish' ? 'size-5 bg-accent' : 'bg-fg',
+            ]}
+            style={`left:${(p.x / W) * 100}%;top:${(p.y / H) * 100}%`}
+          />
+        ))
+      }
+    </div>
+
+    <ol class="mt-8 grid gap-2.5 md:mt-4 md:grid-cols-7 md:gap-3">
+      {
+        journey.map((s, i) => (
+          <li
+            class:list={[
+              'grid grid-cols-[5.5rem_1fr] gap-x-3 rounded-[1.375rem] p-4 md:block md:p-4.5',
+              s.tone === 'wall' ? 'bg-accent text-fg' : s.tone === 'finish' ? 'bg-primary' : 'bg-ink-2',
+            ]}
+            data-reveal
+            style={`--reveal-delay:${i * 60}ms`}
+          >
+            <p class:list={['label row-span-2 pt-1 text-xs md:pt-0', s.tone === 'wall' ? 'text-fg' : s.tone === 'finish' ? 'text-white' : 'text-accent']}>
+              {s.weeks}
+            </p>
+            <h3 class="text-[0.9375rem] leading-tight md:mt-2 md:text-base">{s.title}</h3>
+            <p class:list={['mt-1.5 text-[0.8125rem] leading-snug md:mt-2', s.tone === 'wall' ? 'text-fg/80' : s.tone === 'finish' ? 'text-sky-text' : 'text-ink-muted']}>
+              {s.text}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .js .journey-line .line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.8s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+  }
+  .js .is-visible .journey-line .line {
+    stroke-dashoffset: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .journey-line .line {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

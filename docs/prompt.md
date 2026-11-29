@@ -77,6 +77,16 @@
 ### 404
 - Styled not-found page
 
+### Additions approved by Roman (29.11, stage 2)
+
+- **No teachers on Home.** Teachers stay on the Teachers page and on each course page.
+- **Course visuals are not photos of people.** Each course gets a cover built from its tools and outputs (code editor, design canvas, charts, brand marks, ad dashboard, content grid), made in HTML/SVG in brand colours.
+- **Student journey.** A short, fun description of what students go through week by week, including the hard parts (Home section + used on course pages).
+- **Log in / Sign up (demo).** `/login` page with log in and sign up tabs. No backend: any email works, the name is kept in `localStorage`, and there is a "Continue as demo student" button.
+- **Learning panel (demo classroom).** `/learn`: the student's course with a module sidebar, a lesson view (video poster, lesson notes, weekly task checklist, mentor comment), progress and "Mark as done", all stored in `localStorage`. Not indexed by search engines.
+- **Social icons** in the footer and contacts are icons, not text monograms.
+- **A unique page structure.** Home must not repeat the section pattern of previous sites (see `docs/design.md` → Home structure).
+
 ## 5. Key Components
 
 - Header with sticky navigation

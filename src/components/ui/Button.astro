@@ -1,0 +1,43 @@
+---
+/**
+ * Pill button / link.
+ * primary: Cobalt + white. outline: Ink outline. sun: Sunbeam + Ink (for Cobalt sections). light: white + Ink.
+ */
+import { ArrowRight } from '@lucide/astro';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'outline' | 'sun' | 'light';
+  size?: 'md' | 'sm';
+  arrow?: boolean;
+  type?: 'button' | 'submit';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, variant = 'primary', size = 'md', arrow = false, type = 'button', class: className = '', ...rest } = Astro.props;
+
+const classes = [
+  'group/btn inline-flex items-center justify-center gap-2.5 rounded-full font-body font-semibold whitespace-nowrap transition-colors duration-200',
+  size === 'md' ? 'min-h-13 px-6 text-base' : 'min-h-11 px-5 text-[0.9375rem]',
+  variant === 'primary' && 'bg-primary text-white hover:bg-primary-hover',
+  variant === 'outline' && 'border-[1.5px] border-fg text-fg hover:bg-fg hover:text-bg',
+  variant === 'sun' && 'bg-accent text-fg hover:bg-white',
+  variant === 'light' && 'bg-white text-fg hover:bg-accent',
+  className,
+];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...rest}>
+      <slot />
+      {arrow && <ArrowRight size={18} class="transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true" />}
+    </a>
+  ) : (
+    <button type={type} class:list={classes} {...rest}>
+      <slot />
+      {arrow && <ArrowRight size={18} class="transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true" />}
+    </button>
+  )
+}

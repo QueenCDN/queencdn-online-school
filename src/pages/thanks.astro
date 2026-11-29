@@ -1,0 +1,16 @@
+---
+/** Fallback success page for forms sent without JavaScript. */
+import { CircleCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import { thanksPage as p } from '../data/pages';
+---
+
+<BaseLayout title="Request Received" description="Thanks for your request to Brightpath Academy. We will reply by email within one working day with the next steps for your course or free lesson." noindex>
+  <section class="container-site flex min-h-[65vh] flex-col justify-center py-16">
+    <CircleCheck size={52} class="text-primary" aria-hidden="true" />
+    <h1 class="mt-6 max-w-[16ch] text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.05]">{p.title}</h1>
+    <p class="mt-5 max-w-md text-lg text-muted">{p.text}</p>
+    <Button href="/" arrow class="mt-8 self-start">{p.back}</Button>
+  </section>
+</BaseLayout>

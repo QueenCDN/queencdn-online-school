@@ -1,0 +1,307 @@
+---
+/**
+ * Course page: hero, who it is for, outcomes, program accordion, teacher, student projects,
+ * plans with this course's prices, FAQ and the enroll form.
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { CalendarDays, Clock, Gauge, Laptop, Check, Plus, ListChecks, CircleCheck, Users } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CourseCover from '../../components/covers/CourseCover.astro';
+import Button from '../../components/ui/Button.astro';
+import SectionHead from '../../components/ui/SectionHead.astro';
+import PlanCard from '../../components/ui/PlanCard.astro';
+import TeacherCard from '../../components/ui/TeacherCard.astro';
+import FaqChat from '../../components/sections/FaqChat.astro';
+import NetlifyForm from '../../components/forms/NetlifyForm.astro';
+import { coursePage as cp, home } from '../../data/pages';
+import { journey } from '../../data/journey';
+import { eur } from '../../lib/text';
+import { monthly } from '../../data/pricing';
+import { breadcrumbSchema, faqSchema, courseSchema } from '../../lib/schema';
+import { actions } from '../../config/navigation';
+
+export const getStaticPaths = (async () => {
+  const courses = await getCollection('courses');
+  return courses.map((course) => ({ params: { slug: course.id }, props: { course } }));
+}) satisfies GetStaticPaths;
+
+const { course } = Astro.props;
+const c = course.data;
+const teacher = (await getEntry(c.teacher))!;
+const { Content: TeacherBio } = await render(teacher);
+const { Content: About } = await render(course);
+const teacherCourses = (await getCollection('courses', (x) => x.data.teacher.id === teacher.id)).map((x) => ({ id: x.id, title: x.data.shortTitle }));
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const lessons = c.modules.reduce((n, m) => n + m.lessons.length, 0);
+const L = cp.labels;
+const cat = home.shelf.categories[c.category];
+
+const schema = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Courses', path: '/courses' },
+    { name: c.shortTitle, path: `/courses/${course.id}` },
+  ]),
+  courseSchema({ name: c.title, description: c.summary, path: `/courses/${course.id}`, weeks: c.weeks, prices: [c.prices.basic, c.prices.standard, c.prices.pro] }),
+  faqSchema(c.faq),
+];
+const facts = [
+  { icon: Clock, label: L.duration, value: `${c.weeks} weeks`, note: c.hoursPerWeek },
+  { icon: Gauge, label: L.level, value: c.level, note: c.levelNote },
+  { icon: Laptop, label: L.format, value: 'Online', note: `${lessons} lessons · ${c.modules.length} modules` },
+  { icon: CalendarDays, label: L.start, value: c.nextStart, note: 'New group every month' },
+];
+// Journey stops shown as a short strip on the course page
+const stops = journey.filter((s) => s.tone || s.weeks === 'Week 6');
+---
+
+<BaseLayout title={c.title} description={c.metaDescription} schema={schema}>
+  <!-- Hero -->
+  <section class="pt-8 pb-14 lg:pt-14 lg:pb-20">
+    <div class="container-site grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+      <div>
+        <nav aria-label="Breadcrumb" class="text-sm text-muted">
+          <a href="/courses" class="hover:text-fg">Courses</a> <span aria-hidden="true">/</span> <span>{cat}</span>
+        </nav>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="rounded-full bg-sky px-3 py-1 text-[0.8125rem] font-semibold">{cat}</span>
+          {c.badge && <span class="rounded-full bg-accent px-3 py-1 text-[0.8125rem] font-semibold">{c.badge}</span>}
+        </div>
+        <h1 class="mt-4 text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.05]">{c.title}</h1>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-muted">{c.promise}</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Button href="#enroll" arrow>{L.enroll} · {L.from} {eur(c.prices.basic)}</Button>
+          <Button href={actions.freeLesson.href} variant="outline">Try a free lesson</Button>
+        </div>
+        <p class="mt-4 text-sm text-muted">{L.split}{eur(monthly(c.prices.basic))} with no fees · 14-day money-back guarantee</p>
+      </div>
+      <div class="relative">
+        <span class="absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] bg-accent" aria-hidden="true"></span>
+        <div class="relative rounded-[2rem] bg-white p-3.5"><CourseCover kind={c.cover} size="lg" class="aspect-[16/11]" /></div>
+      </div>
+    </div>
+
+    <div class="container-site mt-12 lg:mt-16">
+      <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-line lg:grid-cols-4">
+        {
+          facts.map((f) => (
+            <div class="bg-white p-5 lg:p-6">
+              <dt class="label flex items-center gap-2 text-muted"><f.icon size={15} class="text-primary" aria-hidden="true" />{f.label}</dt>
+              <dd class="mt-2.5 font-heading text-lg font-bold lg:text-xl">{f.value}</dd>
+              <dd class="mt-1 text-[0.8125rem] text-muted">{f.note}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- For who + about -->
+  <section class="section-y !pt-0" aria-labelledby="for-title">
+    <div class="container-site">
+      <SectionHead id="for-title" eyebrow="Is it for you?" title={L.forWho} />
+      <ul class="mt-10 grid gap-4 md:grid-cols-3">
+        {
+          c.forWho.map((w, i) => (
+            <li class:list={['rounded-[1.75rem] p-6 lg:p-7', i === 1 ? 'bg-sky' : 'bg-white']} data-reveal style={`--reveal-delay:${i * 70}ms`}>
+              <span class="grid size-11 place-items-center rounded-full bg-accent" aria-hidden="true"><Users size={20} /></span>
+              <h3 class="mt-5 text-lg">{w.title}</h3>
+              <p class="mt-2 leading-relaxed text-muted">{w.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-14">
+        <div class="prose-course text-lg leading-relaxed" data-reveal><About /></div>
+        <div data-reveal>
+          <h2 class="text-[1.5rem]">{L.outcomes}</h2>
+          <ul class="mt-5 grid gap-3">
+            {c.outcomes.map((o) => (
+              <li class="flex gap-3"><Check size={20} stroke-width={2.6} class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{o}</li>
+            ))}
+          </ul>
+          <h3 class="label mt-8 font-body text-muted">{L.tools}</h3>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {c.tools.map((t) => <li class="rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold shadow-[0_0_0_1px_var(--color-line)]">{t}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Program -->
+  <section class="mx-2.5 rounded-[2rem] bg-sky lg:mx-6 lg:rounded-[3rem]" aria-labelledby="program-title">
+    <div class="container-site section-y grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-14">
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <SectionHead stack id="program-title" eyebrow={`${c.modules.length} modules · ${lessons} lessons`} title={L.program} intro={L.programIntro} />
+        <div class="mt-8 flex gap-1" aria-hidden="true">
+          {c.modules.map((_, i) => <i class="h-2 flex-1 rounded-full bg-primary/25" data-seg={i} />)}
+        </div>
+        <ul class="mt-8 grid gap-2 text-sm">
+          {stops.map((s) => (
+            <li class="flex gap-3"><b class="w-20 shrink-0 font-semibold">{s.weeks}</b><span class="text-muted">{s.title}: {s.text}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="grid min-w-0 gap-3" data-modules>
+        {
+          c.modules.map((m, i) => (
+            <details class="module group rounded-[1.5rem] bg-white" open={i === 0} data-index={i}>
+              <summary class="flex cursor-pointer list-none items-center gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+                <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+                  <span class="label shrink-0 text-xs text-primary sm:w-24">{m.weeks}</span>
+                  <span class="font-heading text-[1.0625rem] font-semibold sm:text-lg">{m.title}</span>
+                </span>
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-sky text-primary transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
+                  <Plus size={18} />
+                </span>
+              </summary>
+              <div class="px-5 pb-6 sm:px-6 sm:pl-[8.5rem]">
+                <ul class="grid gap-2">
+                  {m.lessons.map((l) => (
+                    <li class="flex gap-3 text-[0.9375rem]"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />{l}</li>
+                  ))}
+                </ul>
+                <p class="mt-4 flex gap-3 rounded-2xl bg-bg p-3.5 text-[0.9375rem]">
+                  <ListChecks size={18} class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <span><b class="font-semibold">{L.task}:</b> {m.task}</span>
+                </p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Teacher -->
+  <section class="section-y" aria-labelledby="teacher-title">
+    <div class="container-site">
+      <h2 id="teacher-title" class="text-[clamp(1.75rem,3.5vw,2.5rem)]">{L.teacher}</h2>
+      <TeacherCard teacher={teacher} courses={teacherCourses} full class="mt-10" headingLevel="h3"><TeacherBio /></TeacherCard>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="section-y !pt-0" aria-labelledby="projects-title">
+    <div class="container-site">
+      <SectionHead id="projects-title" eyebrow="Made by students" title={L.projects} intro="Real projects from the last two groups. Yours will be here soon." />
+      <ul class="mt-10 grid gap-5 md:grid-cols-3">
+        {
+          c.projects.map((p, i) => (
+            <li class="rounded-[1.75rem] bg-white p-3 pb-5" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+              <CourseCover kind={c.cover} class="aspect-[16/10]" />
+              <h3 class="mx-2 mt-4 text-[1.125rem]">{p.title}</h3>
+              <p class="mx-2 mt-1.5 text-[0.9375rem] text-muted">{p.text}</p>
+              <p class="mx-2 mt-3 text-[0.8125rem] font-semibold">by {p.student}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Plans -->
+  <section class="section-y !pt-0" aria-labelledby="plans-title">
+    <div class="container-site">
+      <SectionHead id="plans-title" eyebrow="Pricing" title={L.pricing} intro="Same lessons on every plan. Choose how much help you want from mentors and with your career." />
+      <div class="mt-12 grid gap-5 lg:grid-cols-3 lg:items-center">
+        {plans.map((p) => <PlanCard plan={p} price={c.prices[p.data.id]} cta={`Choose ${p.data.name}`} />)}
+      </div>
+      <p class="mt-6 text-center text-sm text-muted"><a href="/pricing" class="font-semibold text-primary underline-offset-4 hover:underline">Compare plans in detail</a></p>
+    </div>
+  </section>
+
+  <FaqChat items={c.faq} title={L.faq} eyebrow="FAQ" id="course-faq" group={`faq-${course.id}`} />
+
+  <!-- Enroll -->
+  <section id="enroll" class="mx-2.5 scroll-mt-20 rounded-[2rem] bg-primary py-12 text-white lg:mx-6 lg:rounded-[3rem] lg:py-18" aria-labelledby="enroll-title">
+    <div class="container-site grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+      <div>
+        <span class="inline-block rotate-[-3deg] rounded-full bg-accent px-4 py-2 font-heading text-sm font-bold text-fg">Starts {c.nextStart}</span>
+        <h2 id="enroll-title" class="mt-5 text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.06]">{cp.enroll.title}</h2>
+        <p class="mt-4 max-w-md text-lg text-sky-text">{cp.enroll.intro}</p>
+        <div class="mt-8 flex items-center gap-4 rounded-[1.5rem] bg-fg/20 p-4">
+          <Image src={teacher.data.photo} alt="" width={96} height={96} class="size-12 rounded-full object-cover" style={teacher.data.focus ? `object-position:${teacher.data.focus}` : undefined} />
+          <p class="text-[0.9375rem]"><b>{teacher.data.name}</b> and the mentors review every task in this course. {teacher.data.reviewTime}.</p>
+        </div>
+      </div>
+
+      <div class="rounded-[1.75rem] bg-white p-6 text-fg sm:p-8">
+        <NetlifyForm name="enroll" ajax success="enroll-success" class="grid gap-5">
+          <input type="hidden" name="course" value={c.title} />
+          <fieldset>
+            <legend class="font-heading text-[1.25rem] font-semibold">{cp.enroll.plan}</legend>
+            <div class="mt-4 grid gap-2.5 sm:grid-cols-3">
+              {
+                plans.map((p) => (
+                  <label class="relative flex cursor-pointer flex-col rounded-[1.125rem] border-[1.5px] border-line p-3.5 transition-colors hover:border-fg has-checked:border-primary has-checked:bg-sky has-focus-visible:outline-3 has-focus-visible:outline-primary">
+                    <input type="radio" name="plan" value={p.data.name} checked={!!p.data.highlight} required class="sr-only" data-plan-input={p.id} />
+                    <span class="font-semibold">{p.data.name}</span>
+                    <span class="font-heading text-lg font-bold">{eur(c.prices[p.data.id])}</span>
+                    <span class="text-[0.8125rem] text-muted">or 6 × {eur(monthly(c.prices[p.data.id]))}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label for="en-name" class="text-[0.8125rem] font-semibold text-muted">{cp.enroll.name}</label>
+              <input id="en-name" name="name" type="text" required autocomplete="name" class="field mt-1.5" />
+            </div>
+            <div>
+              <label for="en-email" class="text-[0.8125rem] font-semibold text-muted">{cp.enroll.email}</label>
+              <input id="en-email" name="email" type="email" required autocomplete="email" class="field mt-1.5" />
+            </div>
+          </div>
+          <div>
+            <label for="en-phone" class="text-[0.8125rem] font-semibold text-muted">{cp.enroll.phone}</label>
+            <input id="en-phone" name="contact" type="text" autocomplete="tel" class="field mt-1.5" />
+          </div>
+          <p class="text-sm" role="alert" data-form-error hidden>Something went wrong. Please try again or write to hello@brightpath.academy.</p>
+          <Button type="submit" arrow class="w-full">{cp.enroll.submit}</Button>
+          <p class="text-[0.8125rem] text-muted">{cp.enroll.note}</p>
+        </NetlifyForm>
+        <div id="enroll-success" class="py-6" tabindex="-1" hidden>
+          <CircleCheck size={44} class="text-primary" aria-hidden="true" />
+          <p class="mt-5 font-heading text-3xl font-semibold">{cp.enroll.successTitle}</p>
+          <p class="mt-3 leading-relaxed text-muted">{cp.enroll.successText}</p>
+          <Button href="/free-lesson" variant="outline" arrow class="mt-7">Try the free lesson meanwhile</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prose-course :global(p + p) {
+    margin-top: 1em;
+  }
+</style>
+
+<script>
+  import { enhanceForms } from '../../scripts/netlify-form';
+  enhanceForms();
+
+  // "Choose Basic/Standard/Pro" buttons preselect the plan in the enroll form
+  document.querySelectorAll<HTMLElement>('[data-choose-plan]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const input = document.querySelector<HTMLInputElement>(`[data-plan-input="${b.dataset.choosePlan}"]`);
+      if (input) input.checked = true;
+    }),
+  );
+
+  // Module progress: segments fill as modules are opened
+  const root = document.querySelector('[data-modules]');
+  const segs = document.querySelectorAll<HTMLElement>('[data-seg]');
+  const update = () =>
+    root?.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => {
+      const s = segs[Number(d.dataset.index)];
+      if (d.open && s) s.classList.replace('bg-primary/25', 'bg-primary');
+    });
+  root?.addEventListener('toggle', update, true);
+  update();
+</script>

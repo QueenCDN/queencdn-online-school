@@ -1,0 +1,56 @@
+---
+/** Teachers: full profiles with arch portraits, bio, skills and courses they teach. */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import TeacherCard from '../components/ui/TeacherCard.astro';
+import FreeLessonBlock from '../components/sections/FreeLessonBlock.astro';
+import { teachersPage as p } from '../data/pages';
+import { breadcrumbSchema } from '../lib/schema';
+import { site } from '../config/site';
+
+const teachers = (await getCollection('teachers')).sort((a, b) => a.data.order - b.data.order);
+const courses = await getCollection('courses');
+const items = await Promise.all(
+  teachers.map(async (t) => ({
+    teacher: t,
+    Bio: (await render(t)).Content,
+    courses: courses.filter((c) => c.data.teacher.id === t.id).map((c) => ({ id: c.id, title: c.data.shortTitle })),
+  })),
+);
+
+const schema = [
+  breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Teachers', path: '/teachers' }]),
+  ...teachers.map((t) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: t.data.name,
+    jobTitle: t.data.role,
+    worksFor: { '@id': `${site.url}/#business` },
+  })),
+];
+---
+
+<BaseLayout
+  title="Teachers"
+  description="Meet the Brightpath teachers: a product designer, a frontend lead, a data analyst, a growth marketer and a brand designer, each with 7+ years in their field."
+  schema={schema}
+>
+  <PageHero eyebrow={p.eyebrow} title={p.title} intro={p.intro} />
+
+  <section class="pb-20 lg:pb-28" aria-label="Teacher profiles">
+    <div class="container-site grid max-w-[68rem] grid-cols-[minmax(0,1fr)] gap-y-16 lg:gap-y-20">
+      {
+        items.map(({ teacher, Bio, courses }, i) => (
+          <div class:list={['rounded-[2rem] bg-white p-5 sm:p-8', i % 2 === 1 && 'lg:ml-24']} data-reveal>
+            <TeacherCard teacher={teacher} courses={courses} full headingLevel="h2" eager={i === 0}>
+              <Bio />
+            </TeacherCard>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <FreeLessonBlock />
+</BaseLayout>

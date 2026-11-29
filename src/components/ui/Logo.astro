@@ -1,0 +1,24 @@
+---
+/** Brightpath logo: dotted path climbing to a sun dot + wordmark. */
+interface Props {
+  class?: string;
+  tone?: 'dark' | 'light';
+  href?: string | null;
+}
+
+const { class: className = '', tone = 'dark', href = '/' } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  href={href ?? undefined}
+  class:list={['inline-flex items-center gap-2.5 font-heading text-xl font-bold tracking-[-0.03em]', tone === 'dark' ? 'text-fg' : 'text-white', className]}
+  aria-label={href ? 'Brightpath Academy — home' : undefined}
+>
+  <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true" class="shrink-0">
+    <rect width="38" height="38" rx="12" class="fill-primary"></rect>
+    <path d="M8 29c6 0 6-8 12-8s5-8 10-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5.2"></path>
+    <circle cx="29.5" cy="11.5" r="4.5" class="fill-accent"></circle>
+  </svg>
+  <span>Brightpath</span>
+</Tag>

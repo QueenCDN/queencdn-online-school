@@ -1,0 +1,123 @@
+---
+/**
+ * Sticky solid Cream header (no backdrop-blur). Desktop: logo, nav, Log in, "Choose a course".
+ * Mobile: full-screen Cream menu. If a demo student is "logged in" (localStorage), Log in becomes "My classroom".
+ */
+import { Menu, X, UserRound, ArrowRight } from '@lucide/astro';
+import Logo from '../ui/Logo.astro';
+import Button from '../ui/Button.astro';
+import { navigation, actions } from '../../config/navigation';
+
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => current === href || current.startsWith(`${href}/`);
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-bg">
+  <div class="container-site flex h-16 items-center gap-8 lg:h-20">
+    <Logo />
+
+    <nav aria-label="Main" class="mx-auto hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          navigation.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                class="rounded-full px-3.5 py-2 text-[0.9375rem] font-medium text-muted transition-colors hover:bg-sky hover:text-fg aria-[current=page]:bg-sky aria-[current=page]:font-semibold aria-[current=page]:text-fg"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hidden items-center gap-4 lg:flex">
+      <a href={actions.login.href} class="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold hover:text-primary" data-auth-link>
+        <UserRound size={18} aria-hidden="true" />
+        <span data-auth-label>{actions.login.label}</span>
+      </a>
+      <Button href={actions.primary.href} size="sm">{actions.primary.label}</Button>
+    </div>
+
+    <button
+      type="button"
+      class="ml-auto grid size-11 place-items-center rounded-full border border-line bg-white transition-colors hover:border-fg lg:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
+      data-menu-toggle
+    >
+      <Menu size={20} class="menu-open" aria-hidden="true" />
+      <X size={20} class="menu-close hidden" aria-hidden="true" />
+    </button>
+  </div>
+</header>
+
+<div id="mobile-menu" class="fixed inset-x-0 top-16 bottom-0 z-30 overflow-y-auto bg-bg lg:hidden" hidden>
+  <nav aria-label="Mobile" class="container-site flex min-h-full flex-col pt-4 pb-8">
+    <ul>
+      {
+        navigation.map((item) => (
+          <li class="border-b border-line">
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class="flex items-center justify-between py-4 font-heading text-[1.75rem] font-semibold tracking-[-0.02em] aria-[current=page]:text-primary"
+            >
+              {item.label}
+              <ArrowRight size={22} class="text-muted" aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mt-8 grid gap-3">
+      <Button href={actions.primary.href} arrow class="w-full">{actions.primary.label}</Button>
+      <Button href={actions.freeLesson.href} variant="outline" class="w-full">{actions.freeLesson.label}</Button>
+      <a href={actions.login.href} class="mt-2 inline-flex min-h-11 items-center justify-center gap-2 font-semibold" data-auth-link>
+        <UserRound size={18} aria-hidden="true" /><span data-auth-label>{actions.login.label}</span>
+      </a>
+    </div>
+  </nav>
+</div>
+
+<script>
+  // Mobile menu
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.getElementById('mobile-menu');
+  if (toggle && menu) {
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      toggle.querySelector('.menu-open')?.classList.toggle('hidden', open);
+      toggle.querySelector('.menu-close')?.classList.toggle('hidden', !open);
+      menu.hidden = !open;
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && set(false));
+  }
+
+  // Demo login state: "Log in" → "My classroom"
+  try {
+    const student = localStorage.getItem('bp-student');
+    if (student) {
+      document.querySelectorAll<HTMLAnchorElement>('[data-auth-link]').forEach((a) => {
+        a.href = '/learn';
+        const label = a.querySelector('[data-auth-label]');
+        if (label) label.textContent = 'My classroom';
+      });
+    }
+  } catch {
+    /* storage unavailable */
+  }
+</script>

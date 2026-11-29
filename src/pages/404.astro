@@ -1,0 +1,26 @@
+---
+/** 404: the dotted path wanders off the page and ends in a question mark. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import { notFoundPage as p } from '../data/pages';
+import { renderMarks } from '../lib/text';
+---
+
+<BaseLayout title="Page Not Found" description="This page does not exist at Brightpath Academy. Go back to the home page, browse our six online courses or try a free first lesson instead today." noindex>
+  <section class="container-site grid min-h-[70vh] items-center gap-10 py-14 lg:grid-cols-[1fr_1fr] lg:py-20">
+    <div>
+      <p class="font-heading text-[clamp(5rem,16vw,10rem)] leading-none font-bold tracking-[-0.05em] text-primary" aria-hidden="true">404</p>
+      <h1 class="mt-4 max-w-[16ch] text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.06]" set:html={renderMarks(p.title)} />
+      <p class="mt-5 max-w-md text-lg text-muted">{p.text}</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <Button href="/" arrow>{p.home}</Button>
+        <Button href="/courses" variant="outline">{p.courses}</Button>
+      </div>
+    </div>
+    <svg viewBox="0 0 420 320" class="w-full max-w-md justify-self-center" aria-hidden="true">
+      <path d="M20 290 C 120 290, 110 180, 200 170 S 330 230, 300 120 S 160 70, 250 30" fill="none" class="stroke-primary" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 16"></path>
+      <circle cx="20" cy="290" r="11" class="fill-accent stroke-fg" stroke-width="4"></circle>
+      <text x="262" y="56" class="fill-fg font-heading" font-size="72" font-weight="700">?</text>
+    </svg>
+  </section>
+</BaseLayout>

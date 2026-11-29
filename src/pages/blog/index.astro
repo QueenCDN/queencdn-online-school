@@ -1,0 +1,39 @@
+---
+/** Blog: newest article as a wide featured card, the rest in a grid. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import PostCard from '../../components/ui/PostCard.astro';
+import FreeLessonBlock from '../../components/sections/FreeLessonBlock.astro';
+import { blogPage as p } from '../../data/pages';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [first, ...rest] = posts;
+---
+
+<BaseLayout
+  title="Blog: Learning, Portfolios and First Jobs"
+  description="Practical articles from Brightpath teachers about learning online, building a portfolio and landing your first job or client in design, code and marketing."
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }])]}
+>
+  <PageHero eyebrow={p.eyebrow} title={p.title} intro={p.intro} />
+
+  <section class="pb-20 lg:pb-28" aria-label="Articles">
+    <div class="container-site">
+      <h2 class="sr-only">Latest articles</h2>
+      <PostCard post={first} featured />
+      <ul class="mt-6 grid gap-5 md:grid-cols-3">
+        {
+          rest.map((post, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
+              <PostCard post={post} class="h-full" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <FreeLessonBlock />
+</BaseLayout>
